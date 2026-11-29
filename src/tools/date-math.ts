@@ -1,6 +1,6 @@
 // Calendar maths for the age / date tools. Pure functions on "YYYY-MM-DD"
 // strings, computed in UTC so daylight-saving changes never shift a day.
-// Unit-tested in Node (netlify/tests/tool-math.test.mjs).
+// Unit-tested in Node (server/tests/tool-math.test.mjs).
 
 const DAY = 86_400_000;
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

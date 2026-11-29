@@ -1,9 +1,12 @@
-# Netlify configuration for Utility Helpers.
+# LEGACY Netlify configuration for Utility Helpers.
 #
-# The site is built by Astro (MIT) from site.config.json into dist/: one
-# pre-rendered HTML page per tool at the same /<slug>/ URL as before.
-# Netlify Functions (netlify/functions: /api/e usage events, /api/suggest)
-# are picked up from the default functions directory, unchanged.
+# Production is Cloudflare Pages (D-UTILITY-HELPERS-CLOUDFLARE-PAGES): the
+# /api/e and /api/suggest endpoints are Pages Functions in functions/ backed
+# by D1, deployed by the CI `deploy` job. Netlify Functions no longer exist,
+# so Netlify deploy previews serve the static site only (no /api/*).
+# Kept only until the Netlify site is retired.
+#
+# The site is built by Astro (MIT) from site.config.json into dist/.
 
 [build]
   command = "npm run build"

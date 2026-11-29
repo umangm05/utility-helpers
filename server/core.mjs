@@ -1,18 +1,23 @@
-// Pure validation + storage logic shared by the Netlify Functions.
+// Pure validation + storage logic shared by the Cloudflare Pages Functions
+// (functions/api/e.js, functions/api/suggest.js).
 //
 // Privacy contract (SPEC D-UH-CONSENT-ANALYTICS): first-party only, no PII,
 // never tool input/output content. Everything a client sends is passed through
 // an allowlist here; unknown fields are dropped, not stored. No IP address and
-// no user-agent string is ever written to a blob.
+// no user-agent string is ever written to the store.
 //
-// The handlers take a `stores` object ({events, suggestions, ratelimit}) so the
-// tests can run against an in-memory fake instead of Netlify Blobs.
-
-import { createHash, randomBytes } from "node:crypto";
+// The handlers take a `stores` object ({events, suggestions, ratelimit, meta})
+// with a small key/value interface (setJSON/get/list/delete, optional
+// deleteDaysBefore). Production wires it to D1 (server/d1-store.mjs); the tests
+// use an in-memory fake. Only Web-standard APIs are used here (Web Crypto,
+// TextEncoder), so the same module runs in Node and in the Workers runtime
+// without the nodejs_compat flag.
 
 export const STORE_EVENTS = "uh-events";
 export const STORE_SUGGESTIONS = "uh-suggestions";
 export const STORE_RATELIMIT = "uh-ratelimit";
+export const STORE_META = "uh-meta";
+export const RETENTION_MARKER = "retention/last";
 
 export const MAX_BODY_BYTES = 16 * 1024;
 export const MAX_EVENTS_PER_BATCH = 50;
@@ -36,8 +41,10 @@ const MAX_TIME_MS = 6 * 60 * 60 * 1000;
 
 export const dayKey = (date) => date.toISOString().slice(0, 10);
 
+const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+
 export const blobKey = (date) =>
-  `${dayKey(date)}/${date.getTime()}-${randomBytes(4).toString("hex")}`;
+  `${dayKey(date)}/${date.getTime()}-${hex(crypto.getRandomValues(new Uint8Array(4)))}`;
 
 const intIn = (v, lo, hi) =>
   Number.isInteger(v) && v >= lo && v <= hi ? v : null;
@@ -137,8 +144,9 @@ function warnNoSalt() {
 }
 
 /** One-way, daily-salted client fingerprint used ONLY as a rate-limit bucket key. */
-export function clientBucket(ip, now, salt) {
-  const h = createHash("sha256").update(`${salt}|${dayKey(now)}|${ip || "unknown"}`).digest("hex");
+export async function clientBucket(ip, now, salt) {
+  const data = new TextEncoder().encode(`${salt}|${dayKey(now)}|${ip || "unknown"}`);
+  const h = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", data)));
   return `${dayKey(now)}/${now.toISOString().slice(11, 13)}/${h.slice(0, 32)}`;
 }
 
@@ -154,7 +162,7 @@ export function sameOrigin(req) {
 
 async function readBody(req) {
   const text = await req.text();
-  if (Buffer.byteLength(text, "utf8") > MAX_BODY_BYTES) return { tooLarge: true };
+  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return { tooLarge: true };
   return { text };
 }
 
@@ -211,10 +219,9 @@ export async function handleSuggest(req, stores, { toolSlugs, ip, salt }, now = 
 
   // Per-client hourly cap. Needs a secret salt (UH_RL_SALT): with a guessable
   // salt the daily hash of an IP can be brute-forced back to the IP, so with no
-  // salt we skip the cap entirely (the platform rate limit in suggest.mjs still
-  // applies) rather than store a reversible key.
+  // salt we skip the cap entirely rather than store a reversible key.
   if (salt) {
-    const bucket = clientBucket(ip, now, salt);
+    const bucket = await clientBucket(ip, now, salt);
     const seen = (await stores.ratelimit.get(bucket, { type: "json" })) || { n: 0 };
     if (seen.n >= SUGGESTIONS_PER_HOUR) return reply(429, "rate-limited");
     await stores.ratelimit.setJSON(bucket, { n: seen.n + 1 });
@@ -229,6 +236,8 @@ export async function handleSuggest(req, stores, { toolSlugs, ip, salt }, now = 
 /** Delete day-prefixed keys older than `days`. Returns number deleted. */
 export async function pruneStore(store, days, now = new Date()) {
   const cutoff = dayKey(new Date(now.getTime() - days * 86400000));
+  // One bulk statement when the backend supports it (D1); same cutoff semantics.
+  if (typeof store.deleteDaysBefore === "function") return store.deleteDaysBefore(cutoff);
   const { blobs } = await store.list();
   let deleted = 0;
   for (const { key } of blobs) {
@@ -240,3 +249,33 @@ export async function pruneStore(store, days, now = new Date()) {
   }
   return deleted;
 }
+
+/**
+ * Daily retention sweep: raw events 90 days, rate-limit buckets 2 days.
+ * Suggestions are explicit submissions for the committee and are kept.
+ *
+ * Pages Functions have no Cron Triggers, so this runs lazily: the first API
+ * request of each UTC day (per isolate, gated by a marker row so the sweep runs
+ * at most a few times a day across isolates) prunes in the background via
+ * waitUntil. The marker records what the last sweep deleted.
+ */
+let lastRetentionDay = null;
+export async function runDailyRetention(stores, now = new Date()) {
+  const today = dayKey(now);
+  if (lastRetentionDay === today) return { skipped: "isolate" };
+  const last = await stores.meta.get(RETENTION_MARKER, { type: "json" });
+  if (last && last.day === today) {
+    lastRetentionDay = today;
+    return { skipped: "marker" };
+  }
+  const events = await pruneStore(stores.events, RAW_RETENTION_DAYS, now);
+  const ratelimit = await pruneStore(stores.ratelimit, RATELIMIT_RETENTION_DAYS, now);
+  const marker = { day: today, at: now.toISOString(), events, ratelimit };
+  await stores.meta.setJSON(RETENTION_MARKER, marker);
+  lastRetentionDay = today;
+  console.log(JSON.stringify({ retention: marker }));
+  return marker;
+}
+
+/** Test hook: forget the per-isolate memo. */
+export const _resetRetentionMemo = () => { lastRetentionDay = null; };

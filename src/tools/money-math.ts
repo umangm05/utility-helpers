@@ -1,5 +1,5 @@
 // Money maths (EMI, SIP, GST, percentage). Pure functions, no DOM, so the
-// known answers are unit-tested in Node (netlify/tests/tool-math.test.mjs).
+// known answers are unit-tested in Node (server/tests/tool-math.test.mjs).
 
 export interface EmiRow { year: number; principal: number; interest: number; balance: number }
 export interface Emi { emi: number; months: number; totalInterest: number; totalPayment: number; schedule: EmiRow[] }

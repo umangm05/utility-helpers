@@ -2,17 +2,16 @@
   "name": "utility-helpers",
   "private": true,
   "type": "module",
-  "description": "Utility Helpers: Astro static site (dist/, installable + offline via a generated service worker) generated from site.config.json, plus Netlify Functions for consent-gated usage counts and the suggestion form.",
+  "description": "Utility Helpers: Astro static site (dist/, installable + offline via a generated service worker) generated from site.config.json, plus Cloudflare Pages Functions (D1) for consent-gated usage counts and the suggestion form.",
   "scripts": {
     "gen": "node scripts/gen-tool-slugs.mjs",
     "build": "node scripts/gen-tool-slugs.mjs && astro build && node scripts/gen-sw.mjs",
     "dev": "astro dev",
     "preview": "astro preview",
-    "test": "node --test netlify/tests/*.test.mjs",
+    "test": "node --test server/tests/*.test.mjs",
     "check": "python3 scripts/check_dist.py"
   },
   "dependencies": {
-    "@netlify/blobs": "^10.0.0",
     "astro": "^7.4.13",
     "jsqr": "^1.4.0",
     "onnxruntime-web": "^1.31.1",

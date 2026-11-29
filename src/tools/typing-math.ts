@@ -1,5 +1,5 @@
 // Pure scoring/math for the typing test (no DOM). Kept separate so
-// netlify/tests/tool-math.test.mjs can check the known answers in Node.
+// server/tests/tool-math.test.mjs can check the known answers in Node.
 import { randInt } from "./random.ts";
 
 export interface Score {
