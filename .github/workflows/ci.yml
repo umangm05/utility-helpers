@@ -32,7 +32,7 @@ jobs:
       - name: Astro build (site.config.json -> dist/)
         run: npm run build
       - name: Generated tool-slugs.mjs is committed and in sync
-        run: git diff --exit-code netlify/lib/tool-slugs.mjs
+        run: git diff --exit-code server/tool-slugs.mjs
       - name: Build invariants on dist/ (titles, h1, sitemap, consent wiring)
         run: python3 scripts/check_dist.py
       - name: Verify routes (fresh-context per-route assertions)
@@ -47,7 +47,7 @@ jobs:
         run: python3 scripts/test_consent.py
       - name: New UI (Ctrl+K, recents, drop zone, theme; no network)
         run: python3 scripts/test_ui.py
-      - name: Netlify Functions unit tests
+      - name: API (Pages Functions core + D1 store) and tool-math unit tests
         run: npm test
       - name: Keep the verified build for the deploy job
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
@@ -60,10 +60,15 @@ jobs:
 
   # Every master push that passes the site job goes live on Cloudflare Pages
   # (https://utility-helpers.umangmittal.me, D-UTILITY-HELPERS-CLOUDFLARE-PAGES).
-  # It deploys the exact dist/ the checks above verified; nothing is rebuilt.
-  # Needs repo secrets CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages: Edit)
-  # and CLOUDFLARE_ACCOUNT_ID, plus repo variable CF_PAGES_PROJECT (the Pages
-  # project name). Until they exist the job warns and skips instead of failing.
+  # It deploys the exact dist/ the checks above verified (nothing is rebuilt)
+  # plus the Pages Functions in functions/ (/api/e, /api/suggest) backed by the
+  # D1 database "uh-store", which this job creates on first run and migrates
+  # idempotently on every run.
+  # Needs repo secrets CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages: Edit
+  # AND Account > D1: Edit) and CLOUDFLARE_ACCOUNT_ID, plus repo variable
+  # CF_PAGES_PROJECT (the Pages project name). Optional secret UH_RL_SALT turns
+  # on the per-client suggestion cap. Until the required ones exist the job
+  # warns and skips instead of failing.
   deploy:
     name: Deploy to Cloudflare Pages
     needs: site
@@ -79,6 +84,9 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+      UH_RL_SALT: ${{ secrets.UH_RL_SALT }}
+      D1_NAME: uh-store
+      WRANGLER: npx --yes wrangler@4
     steps:
       - name: Check Cloudflare credentials
         id: creds
@@ -89,6 +97,9 @@ jobs:
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
+      # functions/, server/ and migrations/ come from the commit; dist/ from the site job.
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.ok == 'true'
       - uses: actions/download-artifact@v4
         if: steps.creds.outputs.ok == 'true'
         with:
@@ -98,12 +109,40 @@ jobs:
         if: steps.creds.outputs.ok == 'true'
         with:
           node-version: '24'
+      - name: Ensure D1 database + wrangler.toml
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          d1_id() { $WRANGLER d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=JSON.parse(s).find(d=>d.name===process.argv[1]);process.stdout.write(m?m.uuid:"")})' "$D1_NAME"; }
+          ID="$(d1_id)"
+          if [ -z "$ID" ]; then
+            $WRANGLER d1 create "$D1_NAME"
+            ID="$(d1_id)"
+          fi
+          test -n "$ID"
+          cat > wrangler.toml <<EOF
+          name = "$CF_PAGES_PROJECT"
+          pages_build_output_dir = "dist"
+          compatibility_date = "2026-11-01"
+
+          [[d1_databases]]
+          binding = "UH_DB"
+          database_name = "$D1_NAME"
+          database_id = "$ID"
+          EOF
+          cat wrangler.toml
+      - name: Apply D1 schema (idempotent)
+        if: steps.creds.outputs.ok == 'true'
+        run: $WRANGLER d1 execute "$D1_NAME" --remote --file=migrations/0001_uh_blobs.sql
+      - name: Sync UH_RL_SALT secret (optional)
+        if: steps.creds.outputs.ok == 'true' && env.UH_RL_SALT != ''
+        run: printf '%s' "$UH_RL_SALT" | $WRANGLER pages secret put UH_RL_SALT --project-name="$CF_PAGES_PROJECT"
       # No --branch and no .git in dist/ -> wrangler targets the project's
       # production branch, whatever it is named in the dashboard.
       - name: wrangler pages deploy
         if: steps.creds.outputs.ok == 'true'
         run: >
-          npx --yes wrangler@4 pages deploy dist
+          $WRANGLER pages deploy dist
           --project-name="$CF_PAGES_PROJECT"
           --commit-dirty=true
           --commit-hash="$GITHUB_SHA"

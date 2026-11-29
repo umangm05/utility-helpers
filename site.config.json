@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source of truth for the Utility Helpers site. Edit this file, then run `npm run build` (Astro, see src/). Pages, sitemap.xml, robots.txt, ads.txt and netlify/lib/tool-slugs.mjs are all generated from it.",
+  "$comment": "Single source of truth for the Utility Helpers site. Edit this file, then run `npm run build` (Astro, see src/). Pages, sitemap.xml, robots.txt, ads.txt and server/tool-slugs.mjs are all generated from it.",
   "site": {
     "name": "Utility Helpers",
     "baseUrl": "https://utility-helpers.umangmittal.me",

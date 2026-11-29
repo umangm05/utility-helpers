@@ -9,7 +9,7 @@ but it now checks what is actually SHIPPED rather than the templates:
   * tool slugs: unique, lowercase-kebab, required fields present
   * every tool in site.config.json has dist/<slug>/index.html, and the sitemap
     lists exactly home + tools + /about/ + /contact/ + /privacy/ + /suggest/
-  * netlify/lib/tool-slugs.mjs matches site.config.json (no drift)
+  * server/tool-slugs.mjs matches site.config.json (no drift)
   * consent: /assets/site.js is shipped and every page loads it
   * ads: every indexable page carries Google's standard AdSense tag in <head>
     (unmodified, exactly once) + the google-adsense-account meta; noindex pages
@@ -137,10 +137,10 @@ def main() -> int:
         if not (dist / f).exists():
             errors.append(f"dist/{f} missing")
 
-    slugs_mjs = (ROOT / "netlify" / "lib" / "tool-slugs.mjs").read_text(encoding="utf-8")
+    slugs_mjs = (ROOT / "server" / "tool-slugs.mjs").read_text(encoding="utf-8")
     m = re.search(r"export default (\[.*?\]);", slugs_mjs, re.S)
     if not m or json.loads(m.group(1)) != [t["slug"] for t in tools]:
-        errors.append("netlify/lib/tool-slugs.mjs drifted from site.config.json (run npm run gen)")
+        errors.append("server/tool-slugs.mjs drifted from site.config.json (run npm run gen)")
 
     for w in warnings:
         print(f"  WARN  {w}")

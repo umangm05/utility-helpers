@@ -1,4 +1,4 @@
-// node --test netlify/tests/ — runs the function handlers against an in-memory store.
+// node --test server/tests/ — runs the API handlers against an in-memory store.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -6,10 +6,13 @@ import {
   SUGGESTIONS_PER_HOUR,
   handleEvents,
   handleSuggest,
+  RETENTION_MARKER,
+  _resetRetentionMemo,
   pruneStore,
+  runDailyRetention,
   sanitizeBatch,
   sanitizeEvent,
-} from "../lib/core.mjs";
+} from "../core.mjs";
 
 class MemStore {
   constructor() { this.data = new Map(); }
@@ -24,7 +27,7 @@ const SID = "a".repeat(24);
 const VID = "b".repeat(24);
 const NOW = new Date("2026-11-21T10:00:00Z");
 const post = (path, body, headers = {}) =>
-  new Request(`https://utility-helpers.netlify.app${path}`, {
+  new Request(`https://utility-helpers.umangmittal.me${path}`, {
     method: "POST",
     body: typeof body === "string" ? body : JSON.stringify(body),
     headers: { "content-type": "text/plain", ...headers },
@@ -63,7 +66,7 @@ test("stored event blob has no ip / user agent / unknown keys", async () => {
   const res = await handleEvents(
     post("/api/e", { v: 1, c: "all", sid: SID, vid: VID, dev: "desktop", ua: "Mozilla", ip: "1.2.3.4",
       ev: [{ e: "act", id: "jf-format", tool: "json-formatter", p: "/json-formatter/", ts: 1 }] },
-      { origin: "https://utility-helpers.netlify.app", "user-agent": "Mozilla/5.0", "x-nf-client-connection-ip": "1.2.3.4" }),
+      { origin: "https://utility-helpers.umangmittal.me", "user-agent": "Mozilla/5.0", "cf-connecting-ip": "1.2.3.4" }),
     { events }, NOW);
   assert.equal(res.status, 204);
   const [rec] = events.values();
@@ -78,7 +81,7 @@ test("events: cross-origin, oversize and GET are refused", async () => {
   const ok = { v: 1, c: "essential", sid: SID, ev: [{ e: "view" }] };
   assert.equal((await handleEvents(post("/api/e", ok, { origin: "https://evil.example" }), { events })).status, 403);
   assert.equal((await handleEvents(post("/api/e", "x".repeat(MAX_BODY_BYTES + 1)), { events })).status, 413);
-  assert.equal((await handleEvents(new Request("https://utility-helpers.netlify.app/api/e"), { events })).status, 405);
+  assert.equal((await handleEvents(new Request("https://utility-helpers.umangmittal.me/api/e"), { events })).status, 405);
   assert.equal(events.data.size, 0);
 });
 
@@ -145,4 +148,28 @@ test("retention prunes only day-keys older than the window", async () => {
   await s.setJSON("2026-11-21/1-c", {});
   assert.equal(await pruneStore(s, 90, NOW), 1);
   assert.deepEqual([...s.data.keys()].sort(), ["2026-08-23/1-b", "2026-11-21/1-c"]);
+});
+
+test("daily retention runs once per day and records a marker", async () => {
+  _resetRetentionMemo();
+  const stores = { events: new MemStore(), ratelimit: new MemStore(), meta: new MemStore() };
+  await stores.events.setJSON("2026-08-01/1-a", {});      // > 90 days -> pruned
+  await stores.events.setJSON("2026-11-20/1-b", {});
+  await stores.ratelimit.setJSON("2026-11-18/09/x", { n: 1 }); // > 2 days -> pruned
+  await stores.ratelimit.setJSON("2026-11-21/09/y", { n: 1 });
+  const first = await runDailyRetention(stores, NOW);
+  assert.deepEqual(first, { day: "2026-11-21", at: NOW.toISOString(), events: 1, ratelimit: 1 });
+  assert.deepEqual(await stores.meta.get(RETENTION_MARKER), first);
+  assert.deepEqual(await runDailyRetention(stores, NOW), { skipped: "isolate" });
+  _resetRetentionMemo(); // a fresh isolate still skips: the marker says today is done
+  assert.deepEqual(await runDailyRetention(stores, NOW), { skipped: "marker" });
+  const next = await runDailyRetention(stores, new Date("2026-11-22T00:05:00Z"));
+  assert.equal(next.day, "2026-11-22");
+});
+
+test("pruneStore uses the backend bulk delete when available", async () => {
+  const calls = [];
+  const store = { deleteDaysBefore: async (cutoff) => { calls.push(cutoff); return 7; } };
+  assert.equal(await pruneStore(store, 90, NOW), 7);
+  assert.deepEqual(calls, ["2026-08-23"]);
 });
