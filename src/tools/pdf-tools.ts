@@ -234,7 +234,7 @@ async function buildPdf(sel: Page[]): Promise<Uint8Array> {
     }
   }
   doc.setProducer("Utility Helpers PDF tools (made in the browser)");
-  doc.setCreator("utility-helpers.netlify.app");
+  doc.setCreator("utility-helpers.umangmittal.me");
   return doc.save({ useObjectStreams: false });
 }
 

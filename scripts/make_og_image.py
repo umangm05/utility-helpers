@@ -45,20 +45,41 @@ def main() -> int:
            fill=ACCENT_FG, width=int(3.5 * k), joint="curve")
 
     d.text((x0 + s + 36, y0 + 4), site["name"], font=font("DejaVuSans-Bold.ttf", 76), fill=FG)
-    d.text((x0 + s + 40, y0 + 92), "utility-helpers.netlify.app", font=font("DejaVuSans.ttf", 28), fill=ACCENT)
+    d.text((x0 + s + 40, y0 + 92), "utility-helpers.umangmittal.me", font=font("DejaVuSans.ttf", 28), fill=ACCENT)
     d.text((80, 262), site["tagline"], font=font("DejaVuSans.ttf", 38), fill=FG)
     d.text((80, 316), "No signup. Nothing uploaded. Works offline.", font=font("DejaVuSans.ttf", 30), fill=MUTED)
 
-    # Tool chips, wrapped onto as many rows as needed.
+    # Tool chips, wrapped onto at most MAX_ROWS rows (row 4 would fall off the
+    # 630px canvas); whatever does not fit is summarised as a "+N more" chip.
     f = font("DejaVuSans.ttf", 24)
-    x, y, pad, gap = 80, 400, 18, 14
-    for t in tools:
-        w = d.textlength(t["name"], font=f) + 2 * pad
-        if x + w > W - 80:
-            x, y = 80, y + 58
+    x, y, pad, gap, MAX_ROWS = 80, 400, 18, 14, 3
+    last_y = 400 + (MAX_ROWS - 1) * 58
+
+    def chip_w(label: str) -> float:
+        return d.textlength(label, font=f) + 2 * pad
+
+    def chip(label: str) -> None:
+        nonlocal x
+        w = chip_w(label)
         d.rounded_rectangle([x, y, x + w, y + 44], radius=22, fill=PANEL, outline=BORDER, width=2)
-        d.text((x + pad, y + 8), t["name"], font=f, fill=FG)
+        d.text((x + pad, y + 8), label, font=f, fill=FG)
         x += w + gap
+
+    for i, t in enumerate(tools):
+        w = chip_w(t["name"])
+        if x + w > W - 80:
+            if y == last_y:
+                break
+            x, y = 80, y + 58
+        rest = len(tools) - i - 1
+        # On the last row, keep room for the "+N more" chip after this one.
+        if y == last_y and rest and x + w + gap + chip_w(f"+{rest} more") > W - 80:
+            break
+        chip(t["name"])
+    else:
+        i = len(tools)
+    if i < len(tools):
+        chip(f"+{len(tools) - i} more")
 
     img.save(OUT, "PNG", optimize=True)
     print(f"wrote {OUT.relative_to(ROOT)} {img.size[0]}x{img.size[1]} {OUT.stat().st_size} bytes")

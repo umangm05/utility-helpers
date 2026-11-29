@@ -38,7 +38,7 @@ from test_consent import block_preview_drawer, is_ad_loader  # noqa: E402
 PREVIEW_ONLY = ("/.netlify/scripts/cdp", "https://app.netlify.com/")
 
 ROOT = Path(__file__).resolve().parent.parent
-QR_TEXT = "https://utility-helpers.netlify.app/?q=known-answer"
+QR_TEXT = "https://utility-helpers.umangmittal.me/?q=known-answer"
 
 
 # --------------------------------------------------------------------------- fixtures
