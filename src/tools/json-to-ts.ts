@@ -53,7 +53,17 @@ function convert() {
     return;   // keep the last good output visible while the user fixes a typo
   }
   output.removeAttribute("aria-invalid");
-  const ts = jsonToTs(r.value, { rootName: rootName.value, exportAll: exportAll.checked, useTypeAlias: useAlias.checked });
+  let ts: string;
+  try {
+    ts = jsonToTs(r.value, { rootName: rootName.value, exportAll: exportAll.checked, useTypeAlias: useAlias.checked });
+  } catch (e) {
+    // The converter recurses once per nesting level; JSON.parse accepts
+    // deeper input than the call stack does (RangeError), so say so plainly.
+    copyBtn.disabled = true;
+    output.setAttribute("aria-invalid", "true");
+    setStatus(e instanceof RangeError ? "This JSON is nested too deeply to convert." : `Could not convert: ${(e as Error).message}`, "error");
+    return;
+  }
   output.value = ts;
   copyBtn.disabled = false;
   const n = (ts.match(/^(?:export )?(?:interface|type) /gm) || []).length;

@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { jsonToTs, parseJson, singular, pascal } from "../../src/tools/json-to-ts-core.ts";
+import { TS_GLOBAL_TYPES } from "../../src/tools/ts-globals.ts";
 
 const NESTED = {
   id: 1,
@@ -76,6 +77,54 @@ test("every output is valid TypeScript (Node type-strips it without error)", asy
     const ts = jsonToTs(v);
     assert.doesNotThrow(() => stripTypeScriptTypes(ts), ts);
   }
+});
+
+test("names that collide with TS/DOM globals get a suffix (B1)", () => {
+  assert.equal(jsonToTs({ error: { a: 1 } }), `export interface Root {
+  error: Error2;
+}
+
+export interface Error2 {
+  a: number;
+}
+`);
+  const out = jsonToTs({
+    array: { a: 1 }, promise: { b: 1 }, object: { c: 1 }, date: { d: 1 }, map: { e: 1 },
+    record: { f: 1 }, response: { g: 1 }, events: [{ h: 1 }], node: { i: 1 }, JSON: { j: 1 },
+  }, { exportAll: false });
+  for (const [key, name] of [["array", "Array2"], ["promise", "Promise2"], ["object", "Object2"], ["date", "Date2"],
+    ["map", "Map2"], ["record", "Record2"], ["response", "Response2"], ["events", "Event2[]"], ["node", "Node2"], ["JSON", "JSON2"]]) {
+    assert.match(out, new RegExp(`^  ${key}: ${name.replace(/[[\]]/g, "\\$&")};$`, "m"), out);
+  }
+  const declared = [...out.matchAll(/^interface (\w+)/gm)].map((m) => m[1]);
+  assert.deepEqual(declared.filter((n) => TS_GLOBAL_TYPES.has(n)), [], out);
+  // Ordinary names are untouched, and a suffixed name never lands on a global.
+  assert.match(jsonToTs({ user: { a: 1 } }), /interface User \{/);
+  const two = jsonToTs({ x: { error: { a: 1 } }, y: { error: { b: 1 } } });
+  assert.match(two, /^  error: Error2;$/m);
+  assert.match(two, /^  error: Error3;$/m);
+  assert.doesNotMatch(two, /interface Error \{/);
+});
+
+test("a root name that is a global is suffixed too, for object and non-object roots", () => {
+  assert.equal(jsonToTs({ a: 1 }, { rootName: "Response" }), "export interface Response2 {\n  a: number;\n}\n");
+  assert.equal(jsonToTs([{ a: 1 }], { rootName: "Events" }), "export type Events = Event2[];\n\nexport interface Event2 {\n  a: number;\n}\n");
+  assert.equal(jsonToTs([1], { rootName: "Array" }), "export type Array2 = number[];\n");
+  assert.equal(jsonToTs("s", { rootName: "string" }), "export type String2 = string;\n");
+});
+
+test("the reserved list covers the lib basics and holds only names pascal() can produce", () => {
+  for (const n of ["Error", "Array", "Promise", "Object", "Date", "Map", "Set", "Record", "Partial", "JSON", "Event", "Node", "Element", "Response", "Request", "Headers", "Document", "Window", "File", "AbortSignal"]) {
+    assert.ok(TS_GLOBAL_TYPES.has(n), n);
+  }
+  for (const n of TS_GLOBAL_TYPES) assert.match(n, /^[A-Za-z][A-Za-z0-9]*$/);
+  for (const n of ["Root", "User", "Item", "Address", "Order", "Home"]) assert.ok(!TS_GLOBAL_TYPES.has(n), n);
+});
+
+test("input nested deeper than the stack throws RangeError (the page shows a clear message)", () => {
+  let deep = {};
+  for (let i = 0; i < 200_000; i++) deep = { a: deep };
+  assert.throws(() => jsonToTs(deep), RangeError);
 });
 
 test("naming helpers", () => {

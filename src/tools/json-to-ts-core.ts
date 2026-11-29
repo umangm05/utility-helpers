@@ -18,6 +18,8 @@
 // Keep this file to erasable TypeScript only (no enums/namespaces): the unit
 // tests run it directly with Node's type stripping.
 
+import { TS_GLOBAL_TYPES } from "./ts-globals.ts";
+
 export type TNode =
   | { kind: "prim"; name: "string" | "number" | "boolean" | "null" | "unknown" }
   | { kind: "array"; of: TNode | null } // null = empty array, element type unknown
@@ -111,7 +113,11 @@ export function jsonToTs(value: unknown, opts: Options = {}): string {
 
   const decls: { name: string; body: string }[] = [];
   const bySig = new Map<string, string>(); // structural signature -> interface name
-  const used = new Set<string>();
+  // Global type names are taken from the start: `{"error": {...}}` must not
+  // emit `interface Error` (merges into the global Error in a script, shadows
+  // it in a module; `interface Array`/`Promise` is TS2428). They get a suffix
+  // like any other clash: Error2.
+  const used = new Set<string>(TS_GLOBAL_TYPES);
 
   const unique = (base: string) => {
     let n = base, i = 2;
@@ -165,11 +171,11 @@ export function jsonToTs(value: unknown, opts: Options = {}): string {
     render(root, rootName);
   } else {
     // Arrays and primitives at the top level: name the items, alias the root.
-    used.add(rootName);
-    const one = singular(rootName);
-    const itemHint = root.kind !== "array" ? rootName : one === rootName ? rootName + "Item" : one;
+    const name = unique(rootName);
+    const one = singular(name);
+    const itemHint = root.kind !== "array" ? name : one === name ? name + "Item" : one;
     const t = render(root, itemHint);
-    decls.unshift({ name: rootName, body: `${exp}type ${rootName} = ${t};` });
+    decls.unshift({ name, body: `${exp}type ${name} = ${t};` });
   }
   return decls.map((d) => d.body).join("\n\n") + "\n";
 }
