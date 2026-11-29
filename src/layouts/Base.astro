@@ -51,10 +51,11 @@ const siblings = moreFromUs.filter((s) => !s.url.startsWith(site.baseUrl));
     <script is:inline>document.documentElement.classList.add("js");try{var t=localStorage.getItem("uh-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
     <script is:inline defer src="/assets/site.js"></script>
     {/* AdSense: Google's standard, unmodified ad tag on every indexable page
-        (never on noindex pages such as 404). Ad consent for EEA/UK/CH visitors is
-        collected by Google's own certified CMP (AdSense "Privacy & messaging"),
-        which only works when this tag is on the page. The site's own banner
-        (site.js, D-UH-CONSENT-ANALYTICS) governs first-party usage counts only. */}
+        (never on noindex pages such as 404). No Google CMP is used
+        (D-UH-ADS-EEA-OWN-CONSENT): for EEA/UK/CH visitors the edge
+        (functions/_middleware.js) replaces this tag with <meta name="uh-ads-gate">
+        and site.js adds it back only after "Accept all" in the banner below,
+        requesting non-personalised ads. */}
     {site.adsenseClient && !noindex && <meta name="google-adsense-account" content={site.adsenseClient}>}
     {site.adsenseClient && !noindex && <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClient}`} crossorigin="anonymous"></script>}
     {jsonld.map((o) => <script type="application/ld+json" is:inline set:html={ld(o)} />)}
@@ -107,7 +108,8 @@ const siblings = moreFromUs.filter((s) => !s.url.startsWith(site.baseUrl));
   <p class="consent-note"><strong>Essential only</strong>: anonymous counts, no ID kept between visits.
   <strong>Accept all</strong>: adds a random ID so we can tell when you come back.
   <strong>Reject</strong>: none of our usage counts are sent.
-  Ads are provided by Google, which asks separately where the law requires it.</p>
+  Ads are provided by Google.<span data-uh-ads-note hidden> In your region Google&rsquo;s ad code
+  only loads if you pick <strong>Accept all</strong>, and then shows non-personalised ads only.</span></p>
   <div class="actions">
     <button type="button" data-uh-choice="all">Accept all</button>
     <button type="button" class="btn-ghost" data-uh-choice="essential">Essential only</button>

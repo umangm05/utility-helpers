@@ -12,9 +12,10 @@ to /api/e. Asserts, per consent choice:
                       content inputs (e.g. the unit-converter value) never
                       produce an option event
   * ads            -> Google's standard AdSense tag is on every indexable page
-                      for every choice (ad consent is Google's certified CMP,
-                      not this banner); the loader is requested with the site's
-                      client id and never with any tool content
+                      for every choice in the static build (what non-EEA visitors
+                      get); the loader is requested with the site's client id and
+                      never with any tool content. The EEA/UK/CH edge gate is
+                      covered by scripts/test_ads_gate.py
 
 How requests are observed: Playwright does NOT report beacons sent from a page
 that is unloading (pagehide), which is exactly when most batches go out. So the

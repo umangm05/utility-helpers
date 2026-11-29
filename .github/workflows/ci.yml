@@ -45,6 +45,8 @@ jobs:
         run: python3 scripts/test_new_tools.py
       - name: Consent + usage-event contract (Reject sends nothing, no tool content)
         run: python3 scripts/test_consent.py
+      - name: EEA/UK/CH ad gate (no AdSense before Accept all, non-personalised after)
+        run: python3 scripts/test_ads_gate.py
       - name: New UI (Ctrl+K, recents, drop zone, theme; no network)
         run: python3 scripts/test_ui.py
       - name: API (Pages Functions core + D1 store) and tool-math unit tests

@@ -196,8 +196,31 @@
     var label = { all: "Accept all", essential: "Essential only", reject: "Reject" }[c] || "not chosen yet";
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = label;
   }
+  // --- ads in EEA/UK/CH (D-UH-ADS-EEA-OWN-CONSENT) ---------------------------
+  // Everywhere else Google's standard tag is in <head> and this does nothing.
+  // For EEA/UK/CH visitors the edge (functions/_middleware.js) swaps that tag
+  // for <meta name="uh-ads-gate">; the tag is then added here only after
+  // "Accept all", and asks Google for non-personalised ads.
+  var adsLoaded = false;
+  function adsGated() { return !!document.querySelector('meta[name="uh-ads-gate"]'); }
+  function loadGatedAds() {
+    if (adsLoaded || !adsGated() || consent() !== "all") return;
+    var m = document.querySelector('meta[name="google-adsense-account"]');
+    var client = m && m.getAttribute("content");
+    if (!client || !/^ca-pub-\d+$/.test(client)) return;
+    adsLoaded = true;
+    (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
+    var s = document.createElement("script");
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + client;
+    document.head.appendChild(s);
+  }
+
   function choose(c) {
     if (!LEVELS[c]) return;
+    // Withdrawing consent after Google's code loaded: reload so it is gone.
+    if (adsLoaded && c !== "all") { setItem("localStorage", CONSENT_KEY, c); location.reload(); return; }
     if (c === "reject") { queue = []; if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; } }
     setItem("localStorage", CONSENT_KEY, c);
     applyStorage(c);
@@ -205,12 +228,9 @@
     if (b) b.hidden = true;
     renderState();
     begin();
+    loadGatedAds();
   }
   window.uhConsent = { get: consent, set: choose, open: function () { showBanner(true); } };
-
-  // Ads are NOT governed by this banner: the standard AdSense tag sits in
-  // <head> (src/layouts/Base.astro) and Google's certified consent message
-  // (AdSense Privacy & messaging) asks EEA/UK/CH visitors about ad cookies.
 
   document.addEventListener("DOMContentLoaded", function () {
     var c = consent();
@@ -228,9 +248,13 @@
     for (var j = 0; j < openers.length; j++) {
       openers[j].addEventListener("click", function () { showBanner(true); });
     }
+    if (adsGated()) {
+      var notes = document.querySelectorAll("[data-uh-ads-note]");
+      for (var n = 0; n < notes.length; n++) notes[n].hidden = false;
+    }
     renderState();
     if (!c) showBanner(false);
-    else begin();
+    else { begin(); loadGatedAds(); }
   });
 
   // --- suggestion form (/suggest/) ----------------------------------------
