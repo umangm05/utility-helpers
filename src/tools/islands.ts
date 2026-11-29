@@ -11,6 +11,7 @@ import MoneyCalc from "./MoneyCalc.astro";
 import DateTools from "./DateTools.astro";
 import RandomPicker from "./RandomPicker.astro";
 import BgRemover from "./BgRemover.astro";
+import JsonToTs from "./JsonToTs.astro";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const islands: Record<string, any> = {
@@ -24,4 +25,5 @@ export const islands: Record<string, any> = {
   "date-tools": DateTools,
   "random-picker": RandomPicker,
   "bg-remover": BgRemover,
+  "json-to-ts": JsonToTs,
 };
