@@ -15,6 +15,7 @@ but it now checks what is actually SHIPPED rather than the templates:
     (unmodified, exactly once) + the google-adsense-account meta; noindex pages
     (404) carry neither
   * every page links /about/, /contact/ and /privacy/ (AdSense site review)
+  * sw.js PRECACHE has no top-level /_* host-config file (only /_astro/ assets)
 
 Usage:  python3 scripts/check_dist.py [--dist DIR]
 """
@@ -136,6 +137,21 @@ def main() -> int:
     for f in ("robots.txt", "ads.txt", "assets/site.js", "assets/og.png", "assets/favicon.svg"):
         if not (dist / f).exists():
             errors.append(f"dist/{f} missing")
+
+    # Service worker: one 404 in PRECACHE rejects cache.addAll and the SW never installs. Host
+    # config files (/_headers, /_redirects, /_routes.json, ...) are not served, so none may be
+    # precached; /_astro/ (Astro's asset dir) is served normally.
+    sw = dist / "sw.js"
+    if not sw.exists():
+        errors.append("dist/sw.js missing (gen-sw.mjs did not run)")
+    else:
+        m = re.search(r"^const PRECACHE = (\[.*?\]);$", sw.read_text(encoding="utf-8"), re.M)
+        if not m:
+            errors.append("dist/sw.js: PRECACHE array not found")
+        else:
+            for u in json.loads(m.group(1)):
+                if u.startswith("/_") and not u.startswith("/_astro/"):
+                    errors.append(f"dist/sw.js precaches {u!r}: host config file, 404s in prod and breaks SW install")
 
     slugs_mjs = (ROOT / "server" / "tool-slugs.mjs").read_text(encoding="utf-8")
     m = re.search(r"export default (\[.*?\]);", slugs_mjs, re.S)
