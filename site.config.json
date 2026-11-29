@@ -2,7 +2,7 @@
   "$comment": "Single source of truth for the Utility Helpers site. Edit this file, then run `npm run build` (Astro, see src/). Pages, sitemap.xml, robots.txt, ads.txt and netlify/lib/tool-slugs.mjs are all generated from it.",
   "site": {
     "name": "Utility Helpers",
-    "baseUrl": "https://utility-helpers.netlify.app",
+    "baseUrl": "https://utility-helpers.umangmittal.me",
     "tagline": "Free browser tools that run entirely on your device.",
     "homeTitle": "Utility Helpers — Free tools that run on your device",
     "description": "Free, fast, private browser tools. Every utility runs entirely in your browser — what you type is never uploaded, and no account is required.",
@@ -32,7 +32,7 @@
   "moreFromUs": [
     {
       "name": "Utility Helpers",
-      "url": "https://utility-helpers.netlify.app/",
+      "url": "https://utility-helpers.umangmittal.me/",
       "blurb": "Free private browser tools"
     },
     {

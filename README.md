@@ -8,7 +8,7 @@ offers *Accept all*, *Essential only* or *Reject*. With consent, the site sends
 anonymous, first-party usage events (which tool, which options and buttons, time
 on page, errors) so we can see which tools to improve or drop. Reject sends
 nothing. Tool input and output are never collected. Full details:
-[/privacy/](https://utility-helpers.netlify.app/privacy/).
+[/privacy/](https://utility-helpers.umangmittal.me/privacy/).
 
 **Ads:** the site is funded by Google AdSense. Google's standard ad tag is in the
 `<head>` of every indexable page. Ad consent for visitors in the EEA, UK and
@@ -16,7 +16,7 @@ Switzerland is collected by Google's own certified consent message (AdSense
 *Privacy & messaging*), not by the banner above, which governs first-party usage
 counts only.
 
-Live site: https://utility-helpers.netlify.app
+Live site: https://utility-helpers.umangmittal.me
 
 ## What this is
 
@@ -158,10 +158,14 @@ with `data-uh-opt`; leave inputs that hold the user's content unmarked.
 
 ## Deploy
 
-The site is live at **https://utility-helpers.netlify.app** (Netlify project
-`utility-helpers`, ID `ed5fcc96-8610-4e22-8bab-0d247eb93d03`). The GitHub repo is
+The canonical host is **https://utility-helpers.umangmittal.me** (Cloudflare Pages).
+`site.baseUrl` in `site.config.json` feeds canonical tags, `og:url`, `sitemap.xml` and the
+robots.txt `Sitemap:` line, so change the host there and nowhere else. CI deploys `master`
+to Cloudflare Pages after the verify job passes (see `.github/workflows/ci.yml`).
+
+The Netlify project (`utility-helpers`, ID `ed5fcc96-8610-4e22-8bab-0d247eb93d03`) is still
 connected: every PR gets a deploy preview (`deploy-preview-<n>--utility-helpers.netlify.app`)
-and Netlify runs `npm run build` with Node 24 and publishes `dist/` (see `netlify.toml`).
+built with `npm run build` on Node 24 (see `netlify.toml`).
 
 ## Local verification
 
@@ -201,7 +205,7 @@ provides). Format:
 ```
 
 Do NOT fake a token — this file must match the exact value Google gives you.
-Once deployed, verify at `https://utility-helpers.netlify.app/google-site-verification.html`.
+Once deployed, verify at `https://utility-helpers.umangmittal.me/google-site-verification.html`.
 
 ## Conventions
 

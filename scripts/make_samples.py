@@ -6,7 +6,7 @@ which scripts/make_heic_sample.py makes).
                        backdrop. Used by Image Resizer, Background Remover, Passport Photo,
                        PDF tools (as the photo page) and the home "Drop anything" zone.
   sample.pdf           2-page A4 document (vector text, pdf-lib). PDF tools + drop zone.
-  sample-qr.png        QR code for https://utility-helpers.netlify.app/ (qrcode-generator,
+  sample-qr.png        QR code for https://utility-helpers.umangmittal.me/ (qrcode-generator,
                        the same library the QR tool ships). QR scanner + drop zone.
 
 Why self-made: every pixel and byte is drawn by this script, so there is no third-party
@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "samples"
-SITE = "https://utility-helpers.netlify.app/"
+SITE = "https://utility-helpers.umangmittal.me/"
 
 
 def node(js: str) -> bytes:

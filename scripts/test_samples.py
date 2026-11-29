@@ -52,7 +52,7 @@ HOME_SAMPLES = [
     ("photo", "resize-image", "#ri-in", "sample-portrait.jpg · 1200 × 1600"),
     ("pdf", "pdf-tools", "#pdf-summary", "2 pages"),
     ("heic", "heic-to-jpg", "#heic-status", "1 photo converted"),
-    ("qr", "qr-code-generator", "#qr-result", "https://utility-helpers.netlify.app/"),
+    ("qr", "qr-code-generator", "#qr-result", "https://utility-helpers.umangmittal.me/"),
 ]
 
 
