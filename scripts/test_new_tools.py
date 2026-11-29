@@ -158,6 +158,42 @@ def ka_bg(page) -> tuple[dict, bool]:
     return obs, ok
 
 
+J2T_MARKER = "pasted-json-marker-7f3a"   # must never appear in any request URL
+J2T_IN = ('{"id": 7, "name": "%s", "manager": null, "address": {"city": "Pune"}, "tags": ["a"], '
+          '"orders": [{"orderId": "A1", "coupon": null}, {"orderId": "A2", "coupon": "X", "note": "n"}]}' % J2T_MARKER)
+J2T_OUT = """export interface User {
+  id: number;
+  name: string;
+  manager: null;
+  address: Address;
+  tags: string[];
+  orders: Order[];
+}
+
+export interface Address {
+  city: string;
+}
+
+export interface Order {
+  orderId: string;
+  coupon: string | null;
+  note?: string;
+}
+"""
+
+
+def ka_j2t(page) -> tuple[dict, bool]:
+    page.fill("#j2t-root", "User")
+    page.fill("#j2t-in", '{"a": 1,}')
+    page.wait_for_function("document.getElementById('j2t-status').dataset.kind === 'error'")
+    err = text(page, "#j2t-status")
+    page.fill("#j2t-in", J2T_IN)
+    page.wait_for_function("document.getElementById('j2t-status').dataset.kind === 'ok'")
+    out = page.input_value("#j2t-out")
+    obs = {"error_shown": err[:70], "status": text(page, "#j2t-status"), "output_matches": out == J2T_OUT}
+    return obs, err.startswith("Invalid JSON. Line 1, column") and out == J2T_OUT and obs["status"] == "3 declarations generated."
+
+
 TOOLS = [  # name, path, known-answer fn, description of input -> expected
     ("typing-speed-test", "/typing-speed-test/", ka_typing,
      "own text, 15 s test, 50 correct characters typed", "40 WPM · 100% accuracy · 50 of 50 characters right"),
@@ -173,6 +209,9 @@ TOOLS = [  # name, path, known-answer fn, description of input -> expected
     ("background-remover", "/background-remover/", ka_bg,
      "Try a sample (one click): bundled public/samples/sample-portrait.jpg, 1200x1600",
      "'Background removed · 1200 × 1600'; centre alpha >= 200, corner alpha <= 20; RGBA PNG 1200x1600"),
+    ("json-to-typescript", "/json-to-typescript/", ka_j2t,
+     "invalid '{\"a\": 1,}', then nested JSON (object, array of objects, null, optional key), root 'User'",
+     "'Invalid JSON. Line 1, column …'; 3 interfaces User/Address/Order, coupon: string | null, note?: string"),
 ]
 
 
@@ -254,7 +293,8 @@ def main() -> int:
             ads = [u for m, u in reqs if m == "GET" and is_ad_loader(u) and "?client=ca-pub-" in u and "&" not in u]
             reqs = [(m, u) for m, u in reqs if u not in injected and u not in ads]
             bad = [f"{m} {u}" for m, u in reqs
-                   if not u.startswith(("blob:", "data:")) and (m != "GET" or not u.startswith(origin))]
+                   if (not u.startswith(("blob:", "data:")) and (m != "GET" or not u.startswith(origin)))
+                   or J2T_MARKER in u]
             ok = r["online"][1] and r["offline"][1] and not bad and not r["errors"]
             results.append(ok)
             print(f"\n  [{'PASS' if ok else 'FAIL'}] {r['name']}  ({r['path']})")

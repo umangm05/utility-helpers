@@ -497,6 +497,40 @@
       "body_html": "<div class=\"tool\">\n  <div style=\"display:grid;gap:1rem\">\n    <div>\n      <label for=\"jf-input\">Paste your JSON</label>\n      <textarea id=\"jf-input\" placeholder='{\"key\":\"value\"}' rows=\"8\"></textarea>\n    </div>\n    <div style=\"display:flex;gap:.5rem;flex-wrap:wrap\">\n      <button id=\"jf-format\" type=\"button\">Format</button>\n      <button id=\"jf-minify\" type=\"button\" style=\"background:var(--panel-2);color:var(--fg);border-color:var(--border)\">Minify</button>\n      <button id=\"jf-copy\" type=\"button\" style=\"background:var(--panel-2);color:var(--fg);border-color:var(--border)\">Copy</button>\n    </div>\n    <div id=\"jf-error\" style=\"color:#ef4444;display:none\"></div>\n    <div>\n      <label for=\"jf-output\">Result</label>\n      <textarea id=\"jf-output\" rows=\"8\" readonly style=\"width:100%;font-family:monospace\"></textarea>\n    </div>\n  </div>\n</div>\n<script>\n(function() {\n  var input = document.getElementById('jf-input');\n  var output = document.getElementById('jf-output');\n  var error = document.getElementById('jf-error');\n  var format = document.getElementById('jf-format');\n  var minify = document.getElementById('jf-minify');\n  var copy = document.getElementById('jf-copy');\n  function showError(msg) { error.textContent = msg; error.style.display = 'block'; output.value = ''; }\n  function hideError() { error.style.display = 'none'; }\n  function doFormat() {\n    hideError();\n    try {\n      var parsed = JSON.parse(input.value);\n      output.value = JSON.stringify(parsed, null, 2);\n    } catch (e) { showError('Invalid JSON: ' + e.message); }\n  }\n  function doMinify() {\n    hideError();\n    try {\n      var parsed = JSON.parse(input.value);\n      output.value = JSON.stringify(parsed);\n    } catch (e) { showError('Invalid JSON: ' + e.message); }\n  }\n  format.addEventListener('click', doFormat);\n  minify.addEventListener('click', doMinify);\n  copy.addEventListener('click', function() { window.uhCopy(output.value); });\n})();\n</script>"
     },
     {
+      "slug": "json-to-typescript",
+      "name": "JSON to TypeScript",
+      "section": "developer",
+      "icon": "braces",
+      "island": "json-to-ts",
+      "preview": "{ } → interface",
+      "accepts": [
+        "json",
+        "text"
+      ],
+      "summary": "Paste JSON, get TypeScript interfaces: nested objects, arrays, null and optional fields handled, ready to copy.",
+      "title": "JSON to TypeScript Interface Converter — Free, No Upload",
+      "description": "Convert JSON to TypeScript interfaces instantly: nested objects, arrays, null and optional fields. Free, no signup; your JSON never leaves your browser.",
+      "intro": "Paste a JSON object or an API response and this tool writes the matching TypeScript interfaces as you type. Nested objects get their own named interfaces, arrays of objects are merged so keys that only some items have become optional, and values that are sometimes null are typed as a union such as string | null. Rename the root interface, switch between interface and type, then copy the result into your code. The conversion runs entirely in your browser, so private API payloads are never uploaded.",
+      "faq": [
+        {
+          "q": "How are arrays of objects typed?",
+          "a": "All items are merged into one interface. A key that is missing from some items becomes optional (key?: type), and a key whose value is sometimes null becomes a union with null."
+        },
+        {
+          "q": "What happens with null or empty arrays?",
+          "a": "A value that is always null is typed as null, and an empty array is typed as unknown[] because there is nothing to infer from. Replace those with the real types once you know them."
+        },
+        {
+          "q": "Is my JSON sent to a server?",
+          "a": "No. The conversion is plain JavaScript running in this page. Nothing you paste is uploaded or stored; only your root name and option choices are remembered on this device."
+        },
+        {
+          "q": "Can I convert a JSON array at the top level?",
+          "a": "Yes. A top-level array becomes a type alias such as type Root = RootItem[], with an interface for the items."
+        }
+      ]
+    },
+    {
       "slug": "base64-encoder-decoder",
       "name": "Base64 Encoder Decoder",
       "section": "developer",

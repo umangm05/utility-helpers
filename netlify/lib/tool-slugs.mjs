@@ -15,6 +15,7 @@ export default [
   "password-generator",
   "unit-converter",
   "json-formatter",
+  "json-to-typescript",
   "base64-encoder-decoder",
   "url-encoder-decoder",
   "color-picker",

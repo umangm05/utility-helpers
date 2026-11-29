@@ -1,0 +1,43 @@
+---
+// JSON -> TypeScript interfaces (OPP-UH-JSON-TO-TS). The converter is
+// json-to-ts-core.ts (no dependencies); the pasted JSON never leaves the tab.
+import "../styles/tools.css";
+---
+<div class="tool ft" id="j2t">
+  <div class="j2t-panes">
+    <div>
+      <label for="j2t-in">Paste JSON</label>
+      <textarea id="j2t-in" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off"
+        placeholder='{"id": 1, "name": "Asha", "tags": ["admin"]}'></textarea>
+    </div>
+    <div>
+      <label for="j2t-out">TypeScript</label>
+      <textarea id="j2t-out" rows="14" readonly spellcheck="false"></textarea>
+    </div>
+  </div>
+  <!-- Options after the JSON box: the home drop zone fills the first editable field. -->
+  <div class="ft-opts">
+    <div>
+      <label for="j2t-root">Root interface name</label>
+      <input id="j2t-root" type="text" value="Root" autocomplete="off" spellcheck="false" maxlength="60">
+    </div>
+    <label class="ft-check"><input id="j2t-export" type="checkbox" checked> <span>Add <code>export</code></span></label>
+    <label class="ft-check"><input id="j2t-alias" type="checkbox"> <span>Use <code>type</code> aliases</span></label>
+  </div>
+  <div class="ft-row">
+    <button type="button" id="j2t-copy" disabled>Copy TypeScript</button>
+    <button type="button" class="btn-ghost" id="j2t-sample">Try a sample</button>
+    <button type="button" class="btn-ghost" id="j2t-clear">Clear</button>
+  </div>
+  <p class="ft-status" id="j2t-status" role="status" aria-live="polite">Paste JSON and the interfaces appear as you type.</p>
+</div>
+<style>
+  .j2t-panes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .j2t-panes textarea {
+    width: 100%; min-height: 16rem; resize: vertical; font: .875rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    tab-size: 2; white-space: pre; overflow: auto;
+  }
+  #j2t-out { background: var(--panel-2); }
+  .ft-check code { font-size: .875em; }
+</style>
+<script>import "./json-to-ts.ts";</script>
