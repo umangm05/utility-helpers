@@ -7,6 +7,10 @@
   "name": "utility-helpers",
   "main": "server/worker.mjs",
   "compatibility_date": "2026-11-01",
+  // Production is the custom domain only. No *.workers.dev route, and no
+  // per-version preview URLs: previews would bind the same prod D1 (uh-store).
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
