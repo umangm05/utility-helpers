@@ -198,7 +198,7 @@
   }
   // --- ads in EEA/UK/CH (D-UH-ADS-EEA-OWN-CONSENT) ---------------------------
   // Everywhere else Google's standard tag is in <head> and this does nothing.
-  // For EEA/UK/CH visitors the edge (functions/_middleware.js) swaps that tag
+  // For EEA/UK/CH visitors the edge (server/worker.mjs) swaps that tag
   // for <meta name="uh-ads-gate">; the tag is then added here only after
   // "Accept all", and asks Google for non-personalised ads.
   var adsLoaded = false;

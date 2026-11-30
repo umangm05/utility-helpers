@@ -21,7 +21,7 @@ const MAX_PRECACHE = 300 * 1024;
 const SKIP = new Set(["/sw.js", "/robots.txt", "/ads.txt", "/sitemap.xml",
   "/assets/og.png"]);   // og.png: social-share image, never shown in the page
 // Top-level /_* files (_headers, _redirects, _routes.json, ...) are host config read by
-// Cloudflare Pages, not served: they 404 in prod, and one 404 rejects cache.addAll and
+// Cloudflare (Workers static assets), not served: they 404 in prod, and one 404 rejects cache.addAll and
 // fails the whole SW install. /_astro/ is Astro's asset dir and is served normally.
 const isPlatformFile = (url) => /^\/_[^/]*$/.test(url);
 
