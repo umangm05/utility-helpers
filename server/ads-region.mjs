@@ -39,7 +39,7 @@ export function gateHtml(html) {
 const CONDITIONAL = ["if-none-match", "if-modified-since"];
 
 /**
- * Pages middleware body. `next(request)` is context.next. For consent regions
+ * Worker HTML path. `next(request)` fetches from the ASSETS binding. For consent regions
  * conditional headers are dropped so a 304 can never replay an ungated copy
  * the browser cached elsewhere; gated responses carry no validators.
  */

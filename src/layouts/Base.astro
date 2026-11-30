@@ -53,7 +53,7 @@ const siblings = moreFromUs.filter((s) => !s.url.startsWith(site.baseUrl));
     {/* AdSense: Google's standard, unmodified ad tag on every indexable page
         (never on noindex pages such as 404). No Google CMP is used
         (D-UH-ADS-EEA-OWN-CONSENT): for EEA/UK/CH visitors the edge
-        (functions/_middleware.js) replaces this tag with <meta name="uh-ads-gate">
+        (server/worker.mjs -> server/ads-region.mjs) replaces this tag with <meta name="uh-ads-gate">
         and site.js adds it back only after "Accept all" in the banner below,
         requesting non-personalised ads. */}
     {site.adsenseClient && !noindex && <meta name="google-adsense-account" content={site.adsenseClient}>}

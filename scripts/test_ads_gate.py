@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """EEA/UK/CH ad gate, browser side (D-UH-ADS-EEA-OWN-CONSENT).
 
-The edge (functions/_middleware.js -> server/ads-region.mjs) swaps Google's
+The edge (server/worker.mjs -> server/ads-region.mjs) swaps Google's
 AdSense tag for <meta name="uh-ads-gate"> for EEA/UK/CH visitors. This test
 builds that gated copy of dist/ with the real gateHtml() and drives a browser:
 

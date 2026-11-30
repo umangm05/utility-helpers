@@ -1,5 +1,5 @@
-// Pure validation + storage logic shared by the Cloudflare Pages Functions
-// (functions/api/e.js, functions/api/suggest.js).
+// Pure validation + storage logic behind the Cloudflare Worker routes
+// /api/e and /api/suggest (server/worker.mjs).
 //
 // Privacy contract (SPEC D-UH-CONSENT-ANALYTICS): first-party only, no PII,
 // never tool input/output content. Everything a client sends is passed through
@@ -254,7 +254,7 @@ export async function pruneStore(store, days, now = new Date()) {
  * Daily retention sweep: raw events 90 days, rate-limit buckets 2 days.
  * Suggestions are explicit submissions for the committee and are kept.
  *
- * Pages Functions have no Cron Triggers, so this runs lazily: the first API
+ * Runs lazily (no Cron Trigger needed): the first API
  * request of each UTC day (per isolate, gated by a marker row so the sweep runs
  * at most a few times a day across isolates) prunes in the background via
  * waitUntil. The marker records what the last sweep deleted.

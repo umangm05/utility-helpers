@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers (ported from netlify.toml [[headers]]).
+# Cloudflare static-assets response headers (Workers assets read _headers too) (ported from netlify.toml [[headers]]).
 # Astro copies public/ into dist/, so this ships as dist/_headers.
 # Unknown paths need no rule: Pages serves dist/404.html with a 404 status.
 
