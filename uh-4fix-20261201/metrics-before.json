@@ -1,0 +1,164 @@
+{
+ "base": "http://127.0.0.1:4398",
+ "at": "2026-12-01T04:05:04Z",
+ "d1": {
+  "sample_visible": true,
+  "status": "sample.heic: This browser cannot open HEIC photos. Open the page in Safari on an iPhone, iPad or Mac, or set the iPhone camera to Most Compatible to get JPG photos.",
+  "status_kind": "error",
+  "notice_visible": false,
+  "results": 0,
+  "home_heic_sample_visible": true
+ },
+ "d2": {
+  "load": {
+   "kb": 351,
+   "requests": 17,
+   "model_entries": 0,
+   "ort_entries": 0
+  },
+  "model_requested_before_click": [],
+  "dl_disabled_at_load": true,
+  "sound_toggle_text": "Sound: on",
+  "sound_toggle_name": "Sound: on",
+  "at_0.9s_live": {
+   "status": "",
+   "progress_visible": true,
+   "dl_disabled": true,
+   "go_disabled": true
+  },
+  "result": {
+   "status": "Background removed · 1200 × 1600 · 53.7 s",
+   "dl_disabled": false,
+   "go_disabled_after_result": false
+  },
+  "feedback_log_ms_after_click": [
+   [
+    2,
+    "",
+    true
+   ],
+   [
+    1129,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1131,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1135,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1137,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1141,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1148,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1149,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1149,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1153,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1155,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ],
+   [
+    1158,
+    "Downloading the AI model… 0 MB (first time only)",
+    true
+   ]
+  ],
+  "first_visible_feedback_ms": 2,
+  "after_run": {
+   "kb": 5266,
+   "requests": 21,
+   "model_entries": 1,
+   "ort_entries": 2
+  }
+ },
+ "d3_resize": {
+  "name_lines": 7,
+  "name_truncated": false,
+  "text": "sample-portrait-800x1067.jpg · 800 × 1067 · 37 KB (−74%)",
+  "btn_below_text": false,
+  "btn_full_width": false,
+  "btn_w": 123,
+  "row_w": 308
+ },
+ "d3_pdf": {
+  "name_lines": 3,
+  "name_truncated": false,
+  "text": "sample-combined.pdf · 3 pages · 180 KB",
+  "btn_below_text": false,
+  "btn_full_width": false,
+  "btn_w": 123,
+  "row_w": 308
+ },
+ "d4_default": [
+  [
+   {
+    "label": "35 × 45 mm: Indian passport, Schengen, UK",
+    "px": 357,
+    "avail": 264,
+    "fits": false
+   },
+   {
+    "label": "2 × 2 in (51 × 51 mm): US visa, Indian visa, OCI",
+    "px": 387,
+    "avail": 264,
+    "fits": false
+   },
+   {
+    "label": "25 × 35 mm: PAN card",
+    "px": 183,
+    "avail": 264,
+    "fits": true
+   },
+   {
+    "label": "20 × 25 mm: stamp size",
+    "px": 197,
+    "avail": 264,
+    "fits": true
+   }
+  ],
+  [
+   {
+    "label": "4 × 6 in (10 × 15 cm photo print)",
+    "px": 269,
+    "avail": 264,
+    "fits": false
+   },
+   {
+    "label": "A4 (home printer)",
+    "px": 143,
+    "avail": 264,
+    "fits": true
+   }
+  ]
+ ]
+}

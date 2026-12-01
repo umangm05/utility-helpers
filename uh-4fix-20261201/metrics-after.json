@@ -1,0 +1,164 @@
+{
+ "base": "http://127.0.0.1:4399",
+ "at": "2026-12-01T04:19:04Z",
+ "d1": {
+  "sample_visible": false,
+  "status": "",
+  "status_kind": "info",
+  "notice_visible": true,
+  "results": 0,
+  "home_heic_sample_visible": false
+ },
+ "d2": {
+  "load": {
+   "kb": 353,
+   "requests": 17,
+   "model_entries": 0,
+   "ort_entries": 0
+  },
+  "model_requested_before_click": [],
+  "dl_disabled_at_load": true,
+  "sound_toggle_text": "Sound effects: on",
+  "sound_toggle_name": "Sound effects: on",
+  "at_0.9s_live": {
+   "status": "Loading the AI model (4.4 MB, first time only; then it works offline)…",
+   "progress_visible": true,
+   "dl_disabled": true,
+   "go_disabled": true
+  },
+  "result": {
+   "status": "Background removed · 1200 × 1600 · 48.2 s",
+   "dl_disabled": false,
+   "go_disabled_after_result": true
+  },
+  "feedback_log_ms_after_click": [
+   [
+    2,
+    "Loading the AI model (4.4 MB, first time only; then it works offline)…",
+    true
+   ],
+   [
+    2,
+    "Loading the AI model (4.4 MB, first time only; then it works offline)…",
+    true
+   ],
+   [
+    1102,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1102,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1104,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1108,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1113,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1116,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1122,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1122,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1128,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ],
+   [
+    1129,
+    "Downloading the AI model… 0.0 of 4.4 MB (first time only)",
+    true
+   ]
+  ],
+  "first_visible_feedback_ms": 2,
+  "after_run": {
+   "kb": 5268,
+   "requests": 21,
+   "model_entries": 1,
+   "ort_entries": 2
+  }
+ },
+ "d3_resize": {
+  "name_lines": 1,
+  "name_truncated": true,
+  "text": "sample-portrait-800x1067.jpg\n800 × 1067 · 37 KB (−74%)",
+  "btn_below_text": true,
+  "btn_full_width": true,
+  "btn_w": 282,
+  "row_w": 308
+ },
+ "d3_pdf": {
+  "name_lines": 1,
+  "name_truncated": false,
+  "text": "sample-combined.pdf\n3 pages · 180 KB",
+  "btn_below_text": true,
+  "btn_full_width": true,
+  "btn_w": 282,
+  "row_w": 308
+ },
+ "d4_default": [
+  [
+   {
+    "label": "35 × 45 mm · Passport",
+    "px": 184,
+    "avail": 264,
+    "fits": true
+   },
+   {
+    "label": "2 × 2 in · US/India visa",
+    "px": 183,
+    "avail": 264,
+    "fits": true
+   },
+   {
+    "label": "25 × 35 mm · PAN card",
+    "px": 187,
+    "avail": 264,
+    "fits": true
+   },
+   {
+    "label": "20 × 25 mm · Stamp",
+    "px": 168,
+    "avail": 264,
+    "fits": true
+   }
+  ],
+  [
+   {
+    "label": "4 × 6 in photo print",
+    "px": 158,
+    "avail": 264,
+    "fits": true
+   },
+   {
+    "label": "A4 sheet",
+    "px": 71,
+    "avail": 264,
+    "fits": true
+   }
+  ]
+ ]
+}
