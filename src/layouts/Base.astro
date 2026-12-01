@@ -5,7 +5,7 @@
 // form live in public/assets/site.js. The AdSense tag is in <head> below.
 import "../styles/site.css";
 import Icon from "../components/Icon.astro";
-import { site, moreFromUs, clientTools, pageUrl } from "../lib/site";
+import { site, moreFromUs, clientTools, pageUrl, handlesFiles } from "../lib/site";
 
 interface Props {
   title: string;
@@ -22,6 +22,12 @@ const ogImage = pageUrl("/assets/og.png");
 const ld = (o: object) => JSON.stringify(o, null, 2).replace(/<\//g, "<\\/");
 const toolsJson = JSON.stringify(clientTools).replace(/<\//g, "<\\/");
 const siblings = moreFromUs.filter((s) => !s.url.startsWith(site.baseUrl));
+const beaconLoader = site.cfBeaconToken && !handlesFiles(toolSlug)
+  ? (`(function(){if(location.hostname!==${JSON.stringify(new URL(site.baseUrl).hostname)})return;` +
+    `var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";` +
+    `s.setAttribute("data-cf-beacon",${JSON.stringify(JSON.stringify({ token: site.cfBeaconToken }))});` +
+    `document.body.appendChild(s);})();`).replace(/<\//g, "<\\/")
+  : "";
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -129,9 +135,10 @@ const siblings = moreFromUs.filter((s) => !s.url.startsWith(site.baseUrl));
 <script type="application/json" id="uh-tools" is:inline set:html={toolsJson}></script>
 <script>import "../scripts/ui.ts";</script>
 {/* Cloudflare Web Analytics: cookieless page views + load speed, no identifier, so it is not behind the
-    consent banner (that gates our own usage events). Only one beacon may run per page: the zone's
-    automatic injection must not add a second one (check the live HTML after a deploy). */}
-{site.cfBeaconToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js"
-  data-cf-beacon={JSON.stringify({ token: site.cfBeaconToken })}></script>}
+    consent banner (that gates our own usage events). Not on file-tool pages (handlesFiles): those make
+    no off-device request at all. Loaded only on the production host, so local runs, CI and previews
+    send nothing (the RUM endpoint rejects other origins with a CORS console error). One beacon per
+    page: the zone's automatic injection is off for this hostname. */}
+{beaconLoader && <script is:inline data-cf-beacon-loader set:html={beaconLoader}></script>}
 </body>
 </html>
