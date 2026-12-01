@@ -178,6 +178,11 @@ only verifies. The custom domain is attached in the Cloudflare dashboard, not in
 `wrangler.jsonc`. Schema changes go in `migrations/` and are applied once with
 `npx wrangler d1 migrations apply uh-store --remote`.
 
+A push build shows up as the `Workers Builds: utility-helpers` check on the merge
+commit. If a `master` push gets no build, the Cloudflare Workers and Pages GitHub app
+has lost access to this repo (GitHub Settings > Applications); restore it there, and
+start the missed build by hand from the Worker's Deployments tab in the meantime.
+
 Local run of the site + API against a local D1 (no Cloudflare account needed):
 
 ```bash
