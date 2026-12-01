@@ -31,11 +31,17 @@
 .ft-results { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .ft-results:empty { display: none; }
 .ft-results li {
-  display: flex; align-items: center; gap: .75rem; padding: .5rem .75rem; border-radius: var(--radius-sm);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem .75rem; border-radius: var(--radius-sm);
   border: 1px solid var(--border); background: var(--panel-2);
 }
 .ft-results img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; background: var(--panel); }
-.ft-results .res-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .9375rem; }
+/* Name on one line (ellipsis, full name in the tooltip), meta below it; never a mid-word wrap. */
+.ft-results .res-text { flex: 1 1 0; min-width: 0; display: grid; gap: .1rem; font-size: .9375rem; }
+.ft-results .res-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ft-results .res-meta { color: var(--muted); font-size: .875rem; }
+.ft-results li > button { flex: none; }
+/* Phones (UH-COMMITTEE-4FIX D3): thumbnail + name on top, a full-width Download below. */
+@media (max-width: 36rem) { .ft-results li > button { flex: 1 0 100%; } }
 .ft-results .res-text b { font-weight: 650; }
 .ft-tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
 .ft-tabs button { background: var(--panel-2); color: var(--fg); border-color: var(--border); }
@@ -44,3 +50,8 @@
 .ft-note { margin: 0; color: var(--muted); font-size: .875rem; }
 .ft-note a { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .ft-pick { transition: none; } }
+/* `hidden` always wins inside a tool: .ft-row/.btn-ghost set display, which used to override it
+   (the HEIC page showed "Download all" with nothing to download; UH-COMMITTEE-4FIX D1). */
+.ft [hidden] { display: none !important; }
+/* A disabled button must look disabled (Download before a result exists; UH-COMMITTEE-4FIX D2). */
+.ft button:disabled { opacity: .5; cursor: not-allowed; filter: none; }

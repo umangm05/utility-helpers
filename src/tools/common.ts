@@ -95,8 +95,12 @@ export function status(el: HTMLElement, msg: string, kind: "info" | "error" | "o
   el.dataset.kind = kind;
 }
 
-/** A result row: optional thumbnail, a text line, and a Download button (no blob: <a> in the DOM). */
-export function resultRow(opts: { text: string; blob: Blob; name: string; thumb?: Blob | null }): HTMLLIElement {
+/**
+ * A result row: optional thumbnail, the file name on ONE line (truncated with an ellipsis, full
+ * name in the tooltip), a meta line (size, pages, saving) and a Download button (no blob: <a> in
+ * the DOM). Below ~36rem the button drops to its own full-width line (tools.css; UH-COMMITTEE-4FIX D3).
+ */
+export function resultRow(opts: { name: string; meta: string; blob: Blob; thumb?: Blob | null }): HTMLLIElement {
   const li = document.createElement("li");
   if (opts.thumb) {
     const img = document.createElement("img");
@@ -108,16 +112,23 @@ export function resultRow(opts: { text: string; blob: Blob; name: string; thumb?
     img.onload = () => URL.revokeObjectURL(url);
     li.append(img);
   }
-  const span = document.createElement("span");
-  span.className = "res-text";
-  span.textContent = opts.text;
+  const text = document.createElement("span");
+  text.className = "res-text";
+  const name = document.createElement("span");
+  name.className = "res-name";
+  name.textContent = opts.name;
+  name.title = opts.name;
+  const meta = document.createElement("span");
+  meta.className = "res-meta";
+  meta.textContent = opts.meta;
+  text.append(name, meta);
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "btn-ghost";
   btn.textContent = "Download";
   btn.setAttribute("aria-label", `Download ${opts.name}`);
   btn.addEventListener("click", () => download(opts.blob, opts.name));
-  li.append(span, btn);
+  li.append(text, btn);
   return li;
 }
 

@@ -257,7 +257,7 @@ const stem = () => baseName(pages[0]?.name ?? "document");
 
 function pdfRow(bytes: Uint8Array, name: string, n: number) {
   const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
-  out.append(resultRow({ text: `${name} · ${plural(n, "page")} · ${fmtBytes(blob.size)}`, blob, name }));
+  out.append(resultRow({ name, meta: `${plural(n, "page")} · ${fmtBytes(blob.size)}`, blob }));
 }
 
 function busy(on: boolean) { buttons.forEach((b) => { b.disabled = on; }); }
@@ -363,7 +363,7 @@ byId("pdf-jpg").addEventListener("click", () => task("Converting to JPG", "other
     const c = await pageToCanvas(sel[i], dpi);
     const blob = await canvasToBlob(c, "image/jpeg", 0.9);
     const name = `${stem()}-page-${i + 1}.jpg`;
-    out.append(resultRow({ text: `${name} · ${c.width} × ${c.height} · ${fmtBytes(blob.size)}`, blob, name, thumb: blob }));
+    out.append(resultRow({ name, meta: `${c.width} × ${c.height} · ${fmtBytes(blob.size)}`, blob, thumb: blob }));
   }
   status(st, `${plural(idx.length, "image")} ready.`, "ok");
 }));

@@ -10,21 +10,24 @@ import "../styles/tools.css";
     <p>Use a front-facing photo against a plain, light wall. It stays on your device.</p>
   </div>
   <div class="ft-opts">
+    <!-- Short option labels fit a 390px phone; the detail is the helper line below (UH-COMMITTEE-4FIX D4). -->
     <div>
       <label for="pp-size">Photo size</label>
-      <select id="pp-size">
-        <option value="35x45">35 × 45 mm: Indian passport, Schengen, UK</option>
-        <option value="50.8x50.8">2 × 2 in (51 × 51 mm): US visa, Indian visa, OCI</option>
-        <option value="25x35">25 × 35 mm: PAN card</option>
-        <option value="20x25">20 × 25 mm: stamp size</option>
+      <select id="pp-size" aria-describedby="pp-size-help">
+        <option value="35x45" data-help="Indian passport, Schengen visa, UK passport.">35 × 45 mm · Passport</option>
+        <option value="50.8x50.8" data-help="2 × 2 in (51 × 51 mm): US visa, Indian visa, OCI.">2 × 2 in · US/India visa</option>
+        <option value="25x35" data-help="PAN card.">25 × 35 mm · PAN card</option>
+        <option value="20x25" data-help="Stamp size, for forms that ask for a small photo.">20 × 25 mm · Stamp</option>
       </select>
+      <p class="ft-help" id="pp-size-help">Indian passport, Schengen visa, UK passport.</p>
     </div>
     <div>
       <label for="pp-sheet">Print sheet</label>
-      <select id="pp-sheet">
-        <option value="4x6">4 × 6 in (10 × 15 cm photo print)</option>
-        <option value="a4">A4 (home printer)</option>
+      <select id="pp-sheet" aria-describedby="pp-sheet-help">
+        <option value="4x6" data-help="10 × 15 cm, the standard photo-shop print.">4 × 6 in photo print</option>
+        <option value="a4" data-help="For printing at home.">A4 sheet</option>
       </select>
+      <p class="ft-help" id="pp-sheet-help">10 × 15 cm, the standard photo-shop print.</p>
     </div>
     <div>
       <label for="pp-kb">Max size of single photo (KB, optional)</label>
@@ -53,6 +56,9 @@ import "../styles/tools.css";
   </div>
 </div>
 <style>
+  .ft-help { margin: .35rem 0 0; color: var(--muted); font-size: .8125rem; }
+  /* Helper lines differ in length: align to the top. 15rem columns fit the longest short label on desktop too. */
+  #pp .ft-opts { align-items: start; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
   .pp-work { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
   .pp-work[hidden] { display: none; }
   .pp-editor { flex: 0 1 18rem; display: grid; gap: .5rem; }
@@ -63,4 +69,14 @@ import "../styles/tools.css";
   .pp-side { flex: 1 1 16rem; }
   #pp-sheet-preview { width: 100%; max-width: 24rem; height: auto; border-radius: 6px; border: 1px solid var(--border); background: #fff; }
 </style>
+<script>
+  // Helper line under each select follows the chosen option (plain DOM, no tool state involved).
+  for (const id of ["pp-size", "pp-sheet"]) {
+    const sel = document.getElementById(id) as HTMLSelectElement;
+    const help = document.getElementById(`${id}-help`)!;
+    const paint = () => { help.textContent = sel.selectedOptions[0]?.dataset.help ?? ""; };
+    sel.addEventListener("change", paint);
+    paint();
+  }
+</script>
 <script>import "./passport-photo.ts";</script>

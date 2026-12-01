@@ -9,6 +9,7 @@ import { play, wireToggles } from "./sfx";
 import type { InferenceSession } from "onnxruntime-web";
 
 const MODEL_URL = "/models/u2netp-320.onnx";   // built by scripts/make_bg_model.py
+const MODEL_BYTES = 4_561_450;          // its size, for progress when the response has no length
 const SIZE = 320;                       // u2netp input resolution
 const MAX_SIDE = 4000;                  // cap the output so phones do not run out of memory
 const MEAN = [0.485, 0.456, 0.406];
@@ -38,7 +39,8 @@ function progress(p: number | null) {
 async function fetchModel(): Promise<Uint8Array> {
   const r = await fetch(MODEL_URL);
   if (!r.ok || !r.body) throw new Error(`model download failed (${r.status})`);
-  const total = Number(r.headers.get("content-length")) || 4_561_450;
+  const total = Number(r.headers.get("content-length")) || MODEL_BYTES;
+  const mb = (n: number) => (Math.round((n / 1024 / 1024) * 10) / 10).toFixed(1);
   const reader = r.body.getReader();
   const parts: Uint8Array[] = [];
   let got = 0;
@@ -48,7 +50,7 @@ async function fetchModel(): Promise<Uint8Array> {
     parts.push(value);
     got += value.length;
     progress(Math.min(0.95, got / total));
-    status(st, `Downloading the AI model… ${Math.round((got / 1024 / 1024) * 10) / 10} MB (first time only)`);
+    status(st, `Downloading the AI model… ${mb(got)} of ${mb(total)} MB (first time only)`);
   }
   const buf = new Uint8Array(got);
   let o = 0;
@@ -179,7 +181,11 @@ async function run() {
   dl.disabled = true;
   const t0 = performance.now();
   try {
-    progress(0.02);
+    // Visible at once (UH-COMMITTEE-4FIX D2): the runtime import below can take a while on a
+    // slow connection, and the click must never look dead.
+    progress(0.03);
+    status(st, session ? "Finding the subject…"
+      : `Loading the AI model (${(MODEL_BYTES / 1024 / 1024).toFixed(1)} MB, first time only; then it works offline)…`);
     const sess = await loadSession();
     const ort = await import("onnxruntime-web/webgl");
     status(st, gl === "software"
@@ -203,7 +209,8 @@ async function run() {
     status(st, `Could not remove the background: ${(e as Error).message}. Check your connection the first time (the model has to download once).`, "error");
     play("error");
   } finally {
-    go.disabled = !src;
+    // Done for this photo: Remove background re-enables for a new photo (or after an error).
+    go.disabled = !src || !!mask;
   }
 }
 
