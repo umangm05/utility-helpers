@@ -33,6 +33,8 @@ export interface Site {
   /** Home <title>; must fit TITLE_MAX (check_dist enforces it). */
   homeTitle?: string;
   adsenseClient?: string;
+  /** Cloudflare Web Analytics site token (public). Cookieless page-view counts; empty = off. */
+  cfBeaconToken?: string;
 }
 export interface Sibling { name: string; url: string; blurb: string }
 
@@ -58,6 +60,13 @@ export const clampTitle = (s: string) => {
 };
 
 export const homeTitle = clampTitle(site.homeTitle ?? `${site.name} — ${site.tagline}`);
+
+/** accepts values that mean "the user hands this page a file". Pages for such tools never load
+ *  Cloudflare Web Analytics, so the "files never leave your device" pages make no off-device
+ *  request at all (scripts/test_file_tools.py + check_dist.py enforce it). */
+export const FILE_ACCEPTS = ["image", "pdf", "heic"];
+export const handlesFiles = (slug?: string) =>
+  !!slug && !!tools.find((t) => t.slug === slug)?.accepts.some((a) => FILE_ACCEPTS.includes(a));
 
 /** Compact list shipped to the client for the Ctrl+K bar, recents and drop zone. */
 export const clientTools = tools.map((t) => ({

@@ -282,6 +282,10 @@ def main() -> int:
                 name, inp, exp, obs, ok = fn(page, base, fx)
             except Exception as e:  # noqa: BLE001
                 name, inp, exp, obs, ok = fn.__name__, "", "", {"error": str(e)[:400]}, False
+            # File-tool pages never load Cloudflare Web Analytics (it is host-gated to production, so the
+            # request check alone could not see it here): the shipped HTML itself must not reference it.
+            if "cloudflareinsights" in page.content():
+                ok, obs = False, {"observed": obs, "error": "page references cloudflareinsights"}
             injected = [u for m, u in reqs if u.startswith(PREVIEW_ONLY) or urlparse(u).path.startswith(PREVIEW_ONLY[0])]
             # AdSense loader GET (standard tag in <head>, aborted in tests): expected, but it
             # must never carry tool content.

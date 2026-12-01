@@ -14,6 +14,7 @@ but it now checks what is actually SHIPPED rather than the templates:
   * ads: every indexable page carries Google's standard AdSense tag in <head>
     (unmodified, exactly once) + the google-adsense-account meta; noindex pages
     (404) carry neither
+  * Cloudflare Web Analytics: one host-gated loader per page, none on file-tool pages
   * every page links /about/, /contact/ and /privacy/ (AdSense site review)
   * sw.js PRECACHE has no top-level /_* host-config file (only /_astro/ assets)
 
@@ -31,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TITLE_MAX, DESC_MAX = 60, 155
+FILE_ACCEPTS = {"image", "pdf", "heic"}  # keep in sync with src/lib/site.ts FILE_ACCEPTS
 
 
 def pages(dist: Path) -> dict[str, str]:
@@ -86,6 +88,17 @@ def main() -> int:
             errors.append(f"{route}: missing <!DOCTYPE html>")
         if 'src="/assets/site.js"' not in doc:
             errors.append(f"{route}: does not load /assets/site.js (consent/analytics)")
+        # Cloudflare Web Analytics: exactly one host-gated loader on every page EXCEPT file-tool pages
+        # (tools whose accepts include a file type), which must not reference Cloudflare Insights at all.
+        token = cfg["site"].get("cfBeaconToken", "")
+        if token:
+            slug = route.strip("/")
+            file_page = any(t["slug"] == slug and set(t.get("accepts", [])) & FILE_ACCEPTS for t in tools)
+            if file_page:
+                if "cloudflareinsights" in doc or token in doc:
+                    errors.append(f"{route}: file-tool page must not load Cloudflare Web Analytics")
+            elif doc.count("data-cf-beacon-loader") != 1 or doc.count(token) != 1 or doc.count("beacon.min.js") != 1:
+                errors.append(f"{route}: expected exactly one Cloudflare Web Analytics loader with the site token")
         noindex = 'content="noindex' in doc
         client = cfg["site"].get("adsenseClient", "")
         ad_tag = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={client}" '
