@@ -33,6 +33,8 @@ export interface Site {
   /** Home <title>; must fit TITLE_MAX (check_dist enforces it). */
   homeTitle?: string;
   adsenseClient?: string;
+  /** Cloudflare Web Analytics site token (public). Cookieless page-view counts; empty = off. */
+  cfBeaconToken?: string;
 }
 export interface Sibling { name: string; url: string; blurb: string }
 

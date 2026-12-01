@@ -10,7 +10,8 @@
     "github": "https://github.com/umangm05/utility-helpers",
     "locale": "en_US",
     "themeColor": "#f59e0b",
-    "adsenseClient": "ca-pub-1022245151400390"
+    "adsenseClient": "ca-pub-1022245151400390",
+    "cfBeaconToken": "cca58c5f3af14562bcd6cc8b45fc9a06"
   },
   "sections": [
     {
