@@ -24,8 +24,7 @@ import "../styles/tools.css";
   </div>
   <div class="ft-row">
     <button type="button" id="bg-go" disabled>Remove background</button>
-    <button type="button" class="btn-ghost" id="bg-dl" disabled>Download</button>
-    <button type="button" class="btn-ghost sfx-toggle" aria-pressed="true">Sound: on</button>
+    <button type="button" class="btn-ghost" id="bg-dl" disabled title="Available once the background is removed">Download</button>
   </div>
   <div class="bg-prog" id="bg-prog" hidden><span id="bg-bar"></span></div>
   <p class="ft-status" id="bg-status" role="status" aria-live="polite"></p>
@@ -33,7 +32,11 @@ import "../styles/tools.css";
     <figure><figcaption>Before</figcaption><canvas id="bg-before" width="1" height="1" role="img" aria-label="Original photo"></canvas></figure>
     <figure><figcaption>After</figcaption><canvas id="bg-after" class="checker" width="1" height="1" role="img" aria-label="Photo with background removed"></canvas></figure>
   </div>
-  <p class="ft-note">The first time, the page downloads its AI model (about 5 MB). After that it works offline. Your photo is processed on this device, using its graphics chip, and never uploaded.</p>
+  <div class="ft-row bg-sound">
+    <button type="button" class="btn-ghost sfx-toggle" aria-pressed="true" data-label="Sound effects" aria-describedby="bg-sound-hint">Sound effects: on</button>
+    <span class="ft-note" id="bg-sound-hint">A short chime when the cut-out is ready.</span>
+  </div>
+  <p class="ft-note">The first time, the page downloads its AI model (about 4.4 MB) when you press Remove background, not before. After that it works offline. Your photo is processed on this device, using its graphics chip, and never uploaded.</p>
 </div>
 <style>
   .bg-prog { height: 6px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }

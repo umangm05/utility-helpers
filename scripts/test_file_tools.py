@@ -171,11 +171,15 @@ def t_heic_to_jpg(page, base, fx):
     status = page.text_content("#heic-status")
     row = page.text_content("#heic-out li") if page.query_selector("#heic-out li") else ""
     jpg = jpeg_info(download(page, "#heic-out li button")) if row else {}
-    obs = {"status": status, "row": row, "jpeg": [jpg.get("w"), jpg.get("h")]}
+    help_shown = page.is_visible("#heic-unsupported")
+    sample_shown = page.is_visible("#heic-sample")
+    obs = {"status": status, "row": row, "jpeg": [jpg.get("w"), jpg.get("h")],
+           "help_shown": help_shown, "sample_shown": sample_shown}
     if "LIB_URL" not in (ROOT / "src" / "tools" / "heic-decoder.ts").read_text(encoding="utf-8"):
         # Build without the (LGPL) fallback decoder: headless Chromium has no native HEIC, so the
-        # known answer is the honest explanation, not a broken result.
-        ok = "cannot open HEIC" in status and not row
+        # known answer is the honest explanation + next steps in the drop zone, with the sample
+        # hidden (UH-COMMITTEE-4FIX D1), not a broken result.
+        ok = "cannot open HEIC" in status and not row and help_shown and not sample_shown
         return ("heic-to-jpg", "sample.heic, no fallback decoder in this build", "honest 'cannot open HEIC' message",
                 obs, ok)
     ok = "640 × 480" in row and (jpg.get("w"), jpg.get("h")) == (640, 480)

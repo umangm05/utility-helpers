@@ -30,8 +30,9 @@ from test_consent import block_preview_drawer  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 FOLD = 900
 # This build ships no (LGPL) fallback HEIC decoder: only Safari decodes HEIC natively, so in
-# headless Chromium the HEIC known answer is the tool's honest "cannot open HEIC" message
-# (same rule as test_file_tools.py). With a fallback decoder the real conversion is required.
+# headless Chromium the HEIC samples (tool + home) are hidden and the tool shows its help up front
+# (UH-COMMITTEE-4FIX D1; test_file_tools.py checks a picked HEIC file). With a fallback decoder the
+# real conversion is required.
 NO_HEIC = "LIB_URL" not in (ROOT / "src" / "tools" / "heic-decoder.ts").read_text(encoding="utf-8")
 HEIC_HONEST = "cannot open HEIC"
 
@@ -110,6 +111,17 @@ def main() -> int:
             got: list[str] = []
             page.on("request", lambda r: got.append(r.url))
             page.goto(f"{base}/{slug}/", wait_until="load")
+            if slug == "heic-to-jpg" and NO_HEIC:
+                # No HEIC decode here: the sample that cannot work is hidden and the drop zone says
+                # what to do instead (UH-COMMITTEE-4FIX D1). Nothing is fetched.
+                page.wait_for_function("document.documentElement.dataset.heic === 'none'", timeout=10_000)
+                obs = {"sample_shown": page.is_visible(btn), "help_shown": page.is_visible("#heic-unsupported"),
+                       "status": (page.text_content(st) or "").strip()[:60],
+                       "fetched": sorted({u.split(base, 1)[-1] for u in got if "/samples/" in u})}
+                check(not obs["sample_shown"] and obs["help_shown"] and not obs["fetched"] and HEIC_HONEST not in obs["status"],
+                      f"{slug} (no HEIC decoder in Chromium: sample hidden, help shown)", obs)
+                c.close()
+                continue
             if slug == "qr-code-generator":
                 page.click("#qr-tab-scan")
             page.click(btn)
@@ -126,18 +138,21 @@ def main() -> int:
             fetched = sorted({u.split(base, 1)[-1] for u in got if "/samples/" in u})
             cond = ok_state and fetched == sorted(set(paths)) and (rows is None or n_rows >= 1)
             label = slug
-            if slug == "heic-to-jpg" and NO_HEIC:
-                cond, label = HEIC_HONEST in text and fetched == paths, f"{slug} (no HEIC decoder in Chromium: honest message)"
             check(cond, label, {"status": text.strip()[:90], "result_rows": n_rows, "fetched": fetched})
             c.close()
 
         print(f"\nD2 home 'Drop anything' sample buttons -> offer -> tool result\n" + "=" * 72)
         for kind, slug, sel, want in HOME_SAMPLES:
-            if kind == "heic" and NO_HEIC:
-                want = HEIC_HONEST
             c = ctx()
             page = c.new_page()
             page.goto(f"{base}/", wait_until="load")
+            if kind == "heic" and NO_HEIC:
+                # The home "iPhone HEIC" sample is offered only where HEIC decodes (UH-COMMITTEE-4FIX D1).
+                page.wait_for_timeout(500)
+                shown = page.is_visible("[data-sample=heic]")
+                check(not shown, "home sample 'heic' hidden (no HEIC decoder in Chromium)", {"shown": shown})
+                c.close()
+                continue
             page.click(f"[data-sample={kind}]")
             chip = page.locator(f"#drop-result a[href='/{slug}/']")
             chip.wait_for(timeout=15_000)

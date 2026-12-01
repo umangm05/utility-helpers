@@ -53,7 +53,7 @@ const blurb = (d: string) => (d.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? d);
         <span class="muted" id="drop-samples-label">No file handy? Try a sample:</span>
         <button type="button" class="btn-ghost" data-sample="photo">Photo</button>
         <button type="button" class="btn-ghost" data-sample="pdf">PDF</button>
-        <button type="button" class="btn-ghost" data-sample="heic">iPhone HEIC</button>
+        <button type="button" class="btn-ghost" data-sample="heic" hidden>iPhone HEIC</button>
         <button type="button" class="btn-ghost" data-sample="qr">QR code</button>
       </div>
     </div>
@@ -109,6 +109,7 @@ const blurb = (d: string) => (d.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? d);
 <script>
 import { tools } from "../scripts/ui.ts";
 import { putHandoff, fetchSample, type SampleKind } from "../tools/common";
+import { canDecodeHeic } from "../tools/heic-decoder";
 
 // ---- drop anything ---------------------------------------------------------
 // Everything is read locally (FileReader / DataTransfer). Text handed to a tool
@@ -234,6 +235,12 @@ zone.addEventListener("drop", (e) => {
   }
 });
 // Try a sample: a bundled, self-made file goes through exactly the same path as a dropped one.
+// The iPhone HEIC sample only where this browser can convert it (no HEIC decoder is bundled:
+// D-UH-NO-COPYLEFT-HEIC); elsewhere it would only lead to "cannot open" (UH-COMMITTEE-4FIX D1).
+canDecodeHeic().then((ok) => {
+  const heic = document.querySelector<HTMLButtonElement>("[data-sample=heic]");
+  if (heic) heic.hidden = !ok;
+});
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-sample]")) {
   b.addEventListener("click", async () => {
     try { handleFiles([await fetchSample(b.dataset.sample as SampleKind)]); }

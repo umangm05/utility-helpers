@@ -95,19 +95,31 @@ def heif(hvcc: bytes, data: bytes) -> bytes:
 
 
 def main() -> int:
+    global W, H
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "public" / "samples" / "sample.heic"))
-    out = Path(ap.parse_args().out)
+    ap.add_argument("--size", default=f"{W}x{H}",
+                    help="WxH; 16x16 builds the tiny probe image in src/tools/heic-decoder.ts (--b64)")
+    ap.add_argument("--b64", action="store_true", help="print the file as base64 (for the decode probe)")
+    args = ap.parse_args()
+    W, H = (int(x) for x in args.size.lower().split("x"))
+    out = Path(args.out)
     with tempfile.TemporaryDirectory() as td:
         mp4 = Path(td) / "one.mp4"
         subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
                         "-i", f"testsrc2=size={W}x{H}:rate=1", "-frames:v", "1", "-c:v", "libx265",
-                        "-x265-params", "log-level=error:keyint=1", "-pix_fmt", "yuv420p",
+                        # info=0 drops x265's ~2.4 KB "options" SEI; only for the probe, so the committed
+                        # sample.heic still rebuilds byte-identically with the defaults.
+                        "-x265-params", "log-level=error:keyint=1" + (":info=0" if args.b64 else ""),
+                        "-pix_fmt", "yuv420p",
                         "-tag:v", "hvc1", str(mp4)], check=True)
         hvcc, data = extract_hevc(mp4.read_bytes())
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(heif(hvcc, data))
     print(f"wrote {out} ({out.stat().st_size} bytes, {W}x{H})")
+    if args.b64:
+        import base64
+        print(base64.b64encode(out.read_bytes()).decode())
     return 0
 
 

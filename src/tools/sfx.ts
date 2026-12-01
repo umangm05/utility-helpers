@@ -57,13 +57,13 @@ export function play(cue: Cue, rate = 1): void {
   });
 }
 
-/** Wire every `.sfx-toggle` button on the page (aria-pressed = sound on). */
+/** Wire every `.sfx-toggle` button on the page (aria-pressed = sound on; `data-label` names it). */
 export function wireToggles(): void {
   document.querySelectorAll<HTMLButtonElement>(".sfx-toggle").forEach((btn) => {
     const paint = () => {
       const on = enabled();
       btn.setAttribute("aria-pressed", String(on));
-      btn.textContent = on ? "Sound: on" : "Sound: off";
+      btn.textContent = `${btn.dataset.label || "Sound"}: ${on ? "on" : "off"}`;
     };
     paint();
     btn.addEventListener("click", () => {

@@ -1,7 +1,7 @@
 // HEIC -> JPG/PNG. Native decode first (Safari/iOS, some Chromium builds with
 // HEVC), then heic-decoder.ts. The photo never leaves the browser.
 import { byId, fmtBytes, baseName, drawToCanvas, canvasToBlob, status, resultRow, filePicker, download, fetchSample } from "./common";
-import { decodeHeicFallback, FALLBACK_NOTE } from "./heic-decoder";
+import { decodeHeicFallback, canDecodeHeic, FALLBACK_NOTE } from "./heic-decoder";
 
 const st = byId("heic-status");
 const out = byId<HTMLUListElement>("heic-out");
@@ -14,6 +14,18 @@ let last: File[] = [];
 
 q.addEventListener("input", () => { qv.value = q.value; });
 if (FALLBACK_NOTE) byId("heic-note").innerHTML = FALLBACK_NOTE;
+
+// No HEIC decoder in this browser (D-UH-NO-COPYLEFT-HEIC: no bundled fallback): say so in the
+// drop zone before anyone tries, with the next step, and hide the sample that cannot work here.
+const help = byId("heic-unsupported");
+const sampleBtn = byId<HTMLButtonElement>("heic-sample");
+canDecodeHeic().then((ok) => {
+  document.documentElement.dataset.heic = ok ? "native" : "none";
+  sampleBtn.hidden = !ok;   // hidden in the HTML until the check passes: no flash of a dead sample
+  if (ok) return;
+  help.hidden = false;
+  status(st, "");
+});
 
 async function decode(file: File): Promise<ImageBitmap> {
   try {
@@ -40,10 +52,11 @@ async function convert(files: File[]) {
       const blob = await canvasToBlob(c, type, Number(q.value) / 100);
       const name = `${baseName(f.name)}.${ext}`;
       done.push({ blob, name });
-      out.append(resultRow({ text: `${name} · ${c.width} × ${c.height} · ${fmtBytes(blob.size)}`, blob, name, thumb: blob }));
+      out.append(resultRow({ name, meta: `${c.width} × ${c.height} · ${fmtBytes(blob.size)}`, blob, thumb: blob }));
     } catch (e) {
       fails++;
       status(st, `${f.name}: ${(e as Error).message}`, "error");
+      if (!(await canDecodeHeic())) help.hidden = false;
     }
   }
   if (!fails) status(st, `${done.length} photo${done.length === 1 ? "" : "s"} converted.`, "ok");

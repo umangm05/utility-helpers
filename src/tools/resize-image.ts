@@ -91,8 +91,8 @@ async function run() {
       // Older Safari silently encodes PNG when asked for WebP: name the file after what we got.
       const name = `${baseName(it.file.name)}-${canvas.width}x${canvas.height}.${EXT[blob.type] ?? EXT[type]}`;
       const change = pct >= 0 ? `−${pct}%` : `+${-pct}%`;
-      out.append(resultRow({ text: `${name} · ${canvas.width} × ${canvas.height} · ${fmtBytes(blob.size)} (${change})`,
-        blob, name, thumb: blob }));
+      out.append(resultRow({ name, meta: `${canvas.width} × ${canvas.height} · ${fmtBytes(blob.size)} (${change})`,
+        blob, thumb: blob }));
     }
     const miss = misses ? ` ${misses} could not reach ${maxKB} KB even at the lowest quality.` : "";
     status(st, `Done: ${fmtBytes(before)} → ${fmtBytes(after)}.${note}${miss}`, misses ? "error" : "ok");

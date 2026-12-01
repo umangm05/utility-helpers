@@ -152,6 +152,7 @@ h2 { font-size: 1.3rem; margin: 2.5rem 0 .75rem; letter-spacing: -.015em; }
 .pick-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
 .drop-samples { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; margin-top: 1rem; }
 .drop-samples button { min-height: 44px; padding: .4rem .9rem; font-size: .9375rem; }
+.drop-samples button[hidden] { display: none; }
 .drop-result:not(:empty) { margin-top: 1rem; padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); }
 .drop-result p { margin: 0 0 .5rem; }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; }
