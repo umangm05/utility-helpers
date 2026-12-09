@@ -43,6 +43,14 @@ export const tools = raw.tools as Tool[];
 export const sections = raw.sections as Section[];
 export const moreFromUs = raw.moreFromUs as Sibling[];
 
+/** Home "Popular tools" row (UH-D4): short labels so the row fits the first phone screen.
+ *  A slug that is not a live tool fails the build instead of shipping a dead link. */
+export interface QuickLink { slug: string; label: string }
+export const quickLinks = ((raw as { quickLinks?: QuickLink[] }).quickLinks ?? []).map((q) => {
+  if (!tools.some((t) => t.slug === q.slug)) throw new Error(`site.config.json: quickLinks names unknown tool ${q.slug}`);
+  return q;
+});
+
 // SEO field budgets (Google truncates around these widths).
 export const TITLE_MAX = 60;
 export const DESC_MAX = 155;

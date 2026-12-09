@@ -44,6 +44,10 @@ const rangeIn = byId<HTMLInputElement>("pdf-range");
 const dpiSel = byId<HTMLSelectElement>("pdf-dpi");
 const buttons = ["pdf-build", "pdf-extract", "pdf-split", "pdf-jpg", "pdf-clear", "pdf-sample"]
   .map((id) => byId<HTMLButtonElement>(id));
+// The four actions that produce a file. Exactly one is filled (primary): the one that made what is
+// in #pdf-out, so after "Extract pages" the highlight is no longer stuck on "Make one PDF" (UH-D4).
+const ACTIONS = ["pdf-build", "pdf-extract", "pdf-split", "pdf-jpg"] as const;
+type Action = typeof ACTIONS[number];
 
 let pages: Page[] = [];
 let nextId = 1;
@@ -198,6 +202,7 @@ function render() {
   }));
   const files = new Set(pages.map((p) => p.file)).size;
   status(summary, n ? `${plural(n, "page")} from ${plural(files, "file")}` : "No pages yet.");
+  syncButtons();
 }
 
 // ---- building ---------------------------------------------------------------
@@ -260,7 +265,17 @@ function pdfRow(bytes: Uint8Array, name: string, n: number) {
   out.append(resultRow({ name, meta: `${plural(n, "page")} · ${fmtBytes(blob.size)}`, blob }));
 }
 
-function busy(on: boolean) { buttons.forEach((b) => { b.disabled = on; }); }
+let isBusy = false;
+/** Disabled while a job runs; the actions and "Clear all" also stay disabled until there is a page
+ *  (they used to look live on an empty tool and only answer with an error; UH-D4). */
+function syncButtons() {
+  for (const b of buttons) b.disabled = isBusy || (b.id !== "pdf-sample" && !pages.length);
+}
+function busy(on: boolean) { isBusy = on; syncButtons(); }
+
+function setPrimary(id: Action) {
+  for (const a of ACTIONS) byId(a).classList.toggle("btn-ghost", a !== id);
+}
 
 // Jobs run one at a time (an auto-rebuild can be queued behind a button press); each works on a
 // snapshot of the page list, so edits made while it runs only affect the next job.
@@ -268,12 +283,14 @@ let queue: Promise<void> = Promise.resolve();
 let shows: "combined" | "other" | null = null;   // what #pdf-out holds, so edits know whether to rebuild
 let rebuildTimer: ReturnType<typeof setTimeout> | undefined;
 
-function task(label: string, kind: "combined" | "other", fn: () => Promise<void>): Promise<void> {
+function task(label: string, action: Action, fn: () => Promise<void>): Promise<void> {
   clearTimeout(rebuildTimer);
   if (!pages.length) { status(st, "Add a PDF or a photo first (or press Try a sample).", "error"); return queue; }
+  const kind = action === "pdf-build" ? "combined" : "other";
   return (queue = queue.then(async () => {
     if (!pages.length) return;
     busy(true);
+    setPrimary(action);
     out.setAttribute("aria-busy", "true");
     out.replaceChildren();
     shows = kind;
@@ -285,7 +302,7 @@ function task(label: string, kind: "combined" | "other", fn: () => Promise<void>
 }
 
 function makeCombined() {
-  return task("Making the PDF", "combined", async () => {
+  return task("Making the PDF", "pdf-build", async () => {
     const sel = [...pages];
     const multi = new Set(sel.map((p) => p.file)).size > 1;
     const name = `${stem()}${multi ? "-combined" : "-edited"}.pdf`;
@@ -305,16 +322,16 @@ function pagesChanged() {
 byId("pdf-build").addEventListener("click", () => makeCombined());
 sizeSel.addEventListener("change", () => { if (pages.some((p) => p.kind === "img")) pagesChanged(); });
 
-byId("pdf-extract").addEventListener("click", () => task("Extracting", "other", async () => {
+byId("pdf-extract").addEventListener("click", () => task("Extracting", "pdf-extract", async () => {
   const r = parseRange(rangeIn.value, pages.length);
   if (typeof r === "string") { status(st, r, "error"); return; }
   const label = rangeIn.value.replace(/\s+/g, "").replace(/,/g, "_");
   const sel = [...pages];
   pdfRow(await buildPdf(r.map((i) => sel[i])), `${stem()}-pages-${label}.pdf`, r.length);
-  status(st, "Extracted.", "ok");
+  status(st, `Extracted ${plural(r.length, "page")}.`, "ok");
 }));
 
-byId("pdf-split").addEventListener("click", () => task("Splitting", "other", async () => {
+byId("pdf-split").addEventListener("click", () => task("Splitting", "pdf-split", async () => {
   const sel = [...pages];
   for (const [i, p] of sel.entries()) {
     status(st, `Splitting… ${i + 1} of ${sel.length}`);
@@ -349,7 +366,7 @@ async function pageToCanvas(p: Page, dpi: number): Promise<HTMLCanvasElement> {
   return c;
 }
 
-byId("pdf-jpg").addEventListener("click", () => task("Converting to JPG", "other", async () => {
+byId("pdf-jpg").addEventListener("click", () => task("Converting to JPG", "pdf-jpg", async () => {
   const sel = [...pages];
   let idx = sel.map((_, i) => i);
   if (rangeIn.value.trim()) {
@@ -376,6 +393,7 @@ byId("pdf-clear").addEventListener("click", () => {
   fileCount = 0;
   out.replaceChildren();
   status(st, "");
+  setPrimary("pdf-build");
   render();
 });
 

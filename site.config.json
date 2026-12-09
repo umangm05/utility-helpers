@@ -30,6 +30,15 @@
       "blurb": "Format, encode, convert and generate — the everyday helpers for code and text."
     }
   ],
+  "quickLinks": [
+    { "slug": "emi-calculator", "label": "EMI & SIP calculator" },
+    { "slug": "resize-image", "label": "Resize image" },
+    { "slug": "pdf-tools", "label": "PDF tools" },
+    { "slug": "age-calculator", "label": "Age calculator" },
+    { "slug": "spin-the-wheel", "label": "Spin the wheel" },
+    { "slug": "qr-code-generator", "label": "QR code" },
+    { "slug": "passport-size-photo", "label": "Passport photo" }
+  ],
   "moreFromUs": [
     {
       "name": "Utility Helpers",

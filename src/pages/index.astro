@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import { site, tools, sections, pageUrl, homeTitle } from "../lib/site";
+import { site, tools, sections, quickLinks, pageUrl, homeTitle } from "../lib/site";
 
 const jsonld = [
   {
@@ -37,6 +37,16 @@ const blurb = (d: string) => (d.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? d);
     <p class="lede">{site.description}</p>
     <p class="badge"><Icon name="shield" size={16} /> Files never leave your device</p>
   </section>
+
+  {/* UH-D4: on phones the drop card filled the first screen and the first tool link sat below
+      the fold (top 1008 px on a 844 px viewport). This row puts the most-used tools above it. */}
+  <nav class="quick" aria-labelledby="quick-heading">
+    <h2 id="quick-heading" class="quick-title">Popular tools</h2>
+    <ul class="chips">
+      {quickLinks.map((q) => <li><a href={`/${q.slug}/`}>{q.label}</a></li>)}
+      <li><a href={`#${sections[0].id}`} class="quick-all">All {tools.length} tools ↓</a></li>
+    </ul>
+  </nav>
 
   <section class="drop" id="drop" aria-labelledby="drop-heading" data-js-only>
     <div class="drop-zone" id="drop-zone">

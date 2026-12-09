@@ -11,6 +11,7 @@ import "../styles/tools.css";
   </div>
 
   <section class="ft-panel ft" id="mc-emi" role="tabpanel" aria-labelledby="mc-tab-emi">
+    <p class="mc-head" aria-hidden="true"><span>Monthly EMI</span> <strong id="emi-head">—</strong></p>
     <div class="ft-opts">
       <div><label for="emi-p">Loan amount (₹)</label><input id="emi-p" type="number" min="0" step="1000" inputmode="decimal" value="1000000"></div>
       <div><label for="emi-r">Interest rate (% a year)</label><input id="emi-r" type="number" min="0" max="50" step="0.05" inputmode="decimal" value="10"></div>
@@ -39,6 +40,7 @@ import "../styles/tools.css";
   </section>
 
   <section class="ft-panel ft" id="mc-sip" role="tabpanel" aria-labelledby="mc-tab-sip" hidden>
+    <p class="mc-head" aria-hidden="true"><span>Estimated value</span> <strong id="sip-head">—</strong></p>
     <div class="ft-opts">
       <div><label for="sip-p">Monthly investment (₹)</label><input id="sip-p" type="number" min="0" step="500" inputmode="decimal" value="5000"></div>
       <div><label for="sip-r">Expected return (% a year)</label><input id="sip-r" type="number" min="0" max="50" step="0.5" inputmode="decimal" value="12"></div>
@@ -57,6 +59,7 @@ import "../styles/tools.css";
   </section>
 
   <section class="ft-panel ft" id="mc-gst" role="tabpanel" aria-labelledby="mc-tab-gst" hidden>
+    <p class="mc-head" aria-hidden="true"><span>Total with GST</span> <strong id="gst-head">—</strong></p>
     <div class="ft-opts">
       <div><label for="gst-a">Amount (₹)</label><input id="gst-a" type="number" min="0" step="any" inputmode="decimal" value="1000"></div>
       <div>
@@ -94,6 +97,26 @@ import "../styles/tools.css";
   </section>
 </div>
 <style>
+  /* Headline result (UH-D4): on phones the inputs fill the screen (and the keyboard covers the
+     rest), so the main figure is repeated at the top of the panel and sticks under the site header
+     while the inputs scroll. Phones only: wider screens show the figure beside the chart. The
+     .mc-main row stays as the canonical figure (#emi-out etc. are what tests and the product walk
+     read), so the headline is aria-hidden and screen readers hear the figure once. */
+  .mc-head { display: none; }
+  @media (max-width: 40rem) {
+    .mc-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0;
+      position: sticky; top: calc(3.75rem + 1px); z-index: 5;
+      padding: .6rem .85rem; border-radius: var(--radius-sm);
+      /* opaque: the inputs scroll underneath it */
+      background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+      /* a panel-coloured halo so inputs scrolling past never peek out around its rounded corners */
+      box-shadow: 0 0 0 .5rem var(--panel);
+    }
+    .mc-head span { color: var(--muted); font-weight: 600; }
+    .mc-head strong { font-size: 1.5rem; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; text-align: right; }
+  }
   .mc-out { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; }
   .mc-donut {
     --a: 50%; width: 9rem; height: 9rem; border-radius: 50%; flex: none;
