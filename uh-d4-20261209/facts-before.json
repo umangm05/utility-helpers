@@ -1,0 +1,139 @@
+{
+ "home.quick": null,
+ "home.first_tool_link": {
+  "href": "/resize-image/",
+  "top": 1008,
+  "vh": 844
+ },
+ "home.quick_links": [],
+ "home.quick_status": {},
+ "emi.headline": null,
+ "emi.headline_text": null,
+ "emi.main_dd": "in-view",
+ "emi.out_text": "\u20b924,126",
+ "sip.headline": null,
+ "sip.headline_text": null,
+ "sip.main": "in-view",
+ "gst.headline": null,
+ "gst.headline_text": null,
+ "gst.main": "in-view",
+ "pct.headline": null,
+ "pct.headline_text": null,
+ "pct.main": "in-view",
+ "pdf.empty_buttons": {
+  "pdf-build": {
+   "disabled": false,
+   "primary": true,
+   "bg": "rgb(245, 158, 11)"
+  },
+  "pdf-extract": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-split": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-jpg": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-clear": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  }
+ },
+ "pdf.after_sample_buttons": {
+  "pdf-build": {
+   "disabled": false,
+   "primary": true,
+   "bg": "rgb(245, 158, 11)"
+  },
+  "pdf-extract": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-split": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-jpg": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-clear": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  }
+ },
+ "pdf.after_extract_status": "Extracted.",
+ "pdf.after_extract_buttons": {
+  "pdf-build": {
+   "disabled": false,
+   "primary": true,
+   "bg": "rgb(245, 158, 11)"
+  },
+  "pdf-extract": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-split": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-jpg": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-clear": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  }
+ },
+ "pdf.after_jpg_buttons": {
+  "pdf-build": true,
+  "pdf-extract": false,
+  "pdf-split": false,
+  "pdf-jpg": false,
+  "pdf-clear": false
+ },
+ "pdf.after_clear_buttons": {
+  "pdf-build": {
+   "disabled": false,
+   "primary": true,
+   "bg": "rgb(245, 158, 11)"
+  },
+  "pdf-extract": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-split": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-jpg": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-clear": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  }
+ }
+}

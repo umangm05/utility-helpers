@@ -1,0 +1,180 @@
+{
+ "home.quick": "in-view",
+ "home.first_tool_link": {
+  "href": "/emi-calculator/",
+  "top": 376,
+  "vh": 844
+ },
+ "home.quick_links": [
+  [
+   "EMI & SIP calculator",
+   "/emi-calculator/"
+  ],
+  [
+   "Resize image",
+   "/resize-image/"
+  ],
+  [
+   "PDF tools",
+   "/pdf-tools/"
+  ],
+  [
+   "Age calculator",
+   "/age-calculator/"
+  ],
+  [
+   "Spin the wheel",
+   "/spin-the-wheel/"
+  ],
+  [
+   "QR code",
+   "/qr-code-generator/"
+  ],
+  [
+   "Passport photo",
+   "/passport-size-photo/"
+  ],
+  [
+   "All 21 tools \u2193",
+   "#files"
+  ]
+ ],
+ "home.quick_status": {
+  "/emi-calculator/": 200,
+  "/resize-image/": 200,
+  "/pdf-tools/": 200,
+  "/age-calculator/": 200,
+  "/spin-the-wheel/": 200,
+  "/qr-code-generator/": 200,
+  "/passport-size-photo/": 200
+ },
+ "emi.headline": "in-view",
+ "emi.headline_text": "Monthly EMI \u20b924,126",
+ "emi.main_dd": "below-fold(top=831)",
+ "emi.out_text": "\u20b924,126",
+ "sip.headline": "in-view",
+ "sip.headline_text": "Estimated value \u20b911,61,695",
+ "sip.main": "below-fold(top=855)",
+ "gst.headline": "in-view",
+ "gst.headline_text": "Total with GST \u20b91,180.00",
+ "gst.main": "in-view",
+ "pct.headline": null,
+ "pct.headline_text": null,
+ "pct.main": "in-view",
+ "pdf.empty_buttons": {
+  "pdf-build": {
+   "disabled": true,
+   "primary": true,
+   "bg": "rgb(245, 158, 11)"
+  },
+  "pdf-extract": {
+   "disabled": true,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-split": {
+   "disabled": true,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-jpg": {
+   "disabled": true,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-clear": {
+   "disabled": true,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  }
+ },
+ "pdf.after_sample_buttons": {
+  "pdf-build": {
+   "disabled": false,
+   "primary": true,
+   "bg": "rgb(245, 158, 11)"
+  },
+  "pdf-extract": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-split": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-jpg": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-clear": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  }
+ },
+ "pdf.after_extract_status": "Extracted 2 pages.",
+ "pdf.after_extract_buttons": {
+  "pdf-build": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-extract": {
+   "disabled": false,
+   "primary": true,
+   "bg": "rgb(245, 158, 11)"
+  },
+  "pdf-split": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-jpg": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-clear": {
+   "disabled": false,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  }
+ },
+ "pdf.after_jpg_buttons": {
+  "pdf-build": false,
+  "pdf-extract": false,
+  "pdf-split": false,
+  "pdf-jpg": true,
+  "pdf-clear": false
+ },
+ "pdf.after_clear_buttons": {
+  "pdf-build": {
+   "disabled": true,
+   "primary": true,
+   "bg": "rgb(245, 158, 11)"
+  },
+  "pdf-extract": {
+   "disabled": true,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-split": {
+   "disabled": true,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-jpg": {
+   "disabled": true,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "pdf-clear": {
+   "disabled": true,
+   "primary": false,
+   "bg": "rgb(255, 255, 255)"
+  }
+ }
+}
