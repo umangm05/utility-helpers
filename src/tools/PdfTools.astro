@@ -39,7 +39,7 @@ import "../styles/tools.css";
     <button type="button" class="btn-ghost" id="pdf-extract">Extract pages</button>
     <button type="button" class="btn-ghost" id="pdf-split">Split every page</button>
     <button type="button" class="btn-ghost" id="pdf-jpg">Convert pages to JPG</button>
-    <button type="button" class="btn-ghost" id="pdf-clear">Clear all</button>
+    <button type="button" class="btn-ghost pdf-clear" id="pdf-clear">Clear all</button>
   </div>
   <p class="ft-status" id="pdf-status" role="status" aria-live="polite"></p>
   <ul class="ft-results" id="pdf-out" aria-label="Your files" aria-busy="false"></ul>
@@ -49,6 +49,8 @@ import "../styles/tools.css";
      rules never reached those nodes and a 1200 px photo thumbnail pushed the page sideways on phones.
      Every selector here is prefixed with .pdf-pages, so nothing leaks. -->
 <style is:global>
+  /* "Clear all" is destructive: set apart from the four actions and never styled as one (UH-D4). */
+  .ft-row .pdf-clear { margin-left: auto; color: var(--err); border-color: color-mix(in srgb, var(--err) 40%, var(--border)); }
   .pdf-pages { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem;
     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
   .pdf-pages:empty { display: none; }

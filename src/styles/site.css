@@ -161,6 +161,12 @@ h2 { font-size: 1.3rem; margin: 2.5rem 0 .75rem; letter-spacing: -.015em; }
   border: 1px solid var(--border); background: var(--panel); color: var(--fg); font-weight: 550;
 }
 .chips a:hover { border-color: var(--accent); text-decoration: none; }
+/* Home "Popular tools" row (UH-D4): compact chips so the row and the drop card's top both fit
+   the first phone screen; 44px tap height is kept on touch screens. */
+.quick { margin: 0 0 1.25rem; }
+.quick-title { margin: 0 0 .5rem; font-size: .8125rem; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.quick .chips a { font-size: .9375rem; }
+.quick .chips .quick-all { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .recent h2, .tools-section h2 { display: flex; align-items: center; gap: .5rem; }
 .recent[hidden] { display: none; }
 .section-blurb { margin: -.25rem 0 1.25rem; }

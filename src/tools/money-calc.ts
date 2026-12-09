@@ -13,9 +13,10 @@ const withWords = (n: number) => (words(n) ? `${inr(n)} (${words(n)})` : inr(n))
 function calcEmi() {
   const p = v("emi-p"), r = v("emi-r"), t = v("emi-t");
   const months = byId<HTMLSelectElement>("emi-u").value === "y" ? t * 12 : t;
-  if (p <= 0 || months < 1) { ["emi-out", "emi-prin", "emi-int", "emi-total"].forEach((i) => set(i, "—")); return; }
+  if (p <= 0 || months < 1) { ["emi-out", "emi-head", "emi-prin", "emi-int", "emi-total"].forEach((i) => set(i, "—")); return; }
   const e = emi(p, r, months);
   set("emi-out", inr(e.emi));
+  set("emi-head", inr(e.emi));
   set("emi-prin", withWords(p));
   set("emi-int", withWords(e.totalInterest));
   set("emi-total", withWords(e.totalPayment));
@@ -35,9 +36,10 @@ function calcEmi() {
 
 function calcSip() {
   const p = v("sip-p"), r = v("sip-r"), y = v("sip-y"), s = v("sip-s");
-  if (p <= 0 || y <= 0) { ["sip-out", "sip-inv", "sip-gain"].forEach((i) => set(i, "—")); return; }
+  if (p <= 0 || y <= 0) { ["sip-out", "sip-head", "sip-inv", "sip-gain"].forEach((i) => set(i, "—")); return; }
   const res = sip(p, r, y, s);
   set("sip-out", withWords(res.value));
+  set("sip-head", inr(res.value));
   set("sip-inv", withWords(res.invested));
   set("sip-gain", withWords(res.gains));
   const share = (res.invested / res.value) * 100;
@@ -51,6 +53,7 @@ function calcGst() {
   set("gst-net", inr(g.net, 2));
   set("gst-tax", inr(g.gst, 2));
   set("gst-gross", inr(g.gross, 2));
+  set("gst-head", inr(g.gross, 2));
   set("gst-half", inr(g.half, 2));
 }
 
