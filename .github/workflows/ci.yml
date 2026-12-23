@@ -31,8 +31,8 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Astro build (site.config.json -> dist/)
         run: npm run build
-      - name: Generated tool-slugs.mjs is committed and in sync
-        run: git diff --exit-code server/tool-slugs.mjs
+      - name: Generated tool-slugs.mjs and _redirects are committed and in sync
+        run: git diff --exit-code server/tool-slugs.mjs public/_redirects
       - name: Build invariants on dist/ (titles, h1, sitemap, consent wiring)
         run: python3 scripts/check_dist.py
       - name: Verify routes (fresh-context per-route assertions)

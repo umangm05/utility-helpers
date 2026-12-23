@@ -20,6 +20,5 @@ export default [
   "url-encoder-decoder",
   "color-picker",
   "timestamp-converter",
-  "text-case-converter",
-  "lorem-ipsum-generator"
+  "text-utilities"
 ];

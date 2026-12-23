@@ -19,6 +19,8 @@ export interface Tool {
   body_html?: string;
   /** Name of a component in src/tools/ that renders this tool instead of body_html. */
   island?: string;
+  /** Slugs of retired pages this tool took over; they 301 here (scripts/gen-tool-slugs.mjs). */
+  replaces?: string[];
 }
 export interface Section { id: string; name: string; blurb: string }
 export interface Site {

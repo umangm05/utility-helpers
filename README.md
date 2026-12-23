@@ -92,7 +92,8 @@ or other origins.
 
    | Field | Required | Notes |
    |-------|----------|-------|
-   | `slug` | yes | lowercase-kebab, URL-safe; becomes `/<slug>/`. **Never rename a live slug.** |
+   | `slug` | yes | lowercase-kebab, URL-safe; becomes `/<slug>/`. **Never rename a live slug** without listing the old one in `replaces`. |
+   | `replaces` | no | old slugs this page took over; the build writes 301s for them into `public/_redirects` |
    | `name` | yes | card title and page `<h1>` |
    | `section` | yes | id from `sections` — groups the home page |
    | `icon` | yes | a name from `src/components/Icon.astro` |

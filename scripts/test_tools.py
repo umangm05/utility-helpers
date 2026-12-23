@@ -168,7 +168,7 @@ def test_timestamp_converter(page, base: str) -> dict:
 
 def test_text_case_converter(page, base: str) -> dict:
     """Test: 'hello world' → title case = 'Hello World'."""
-    page.goto(base + "/text-case-converter/", wait_until="domcontentloaded")
+    page.goto(base + "/text-utilities/", wait_until="domcontentloaded")
     page.fill("#tc-input", "hello world")
     page.select_option("#tc-format", "title")
     page.wait_for_timeout(200)
@@ -180,7 +180,7 @@ def test_text_case_converter(page, base: str) -> dict:
 
 def test_lorem_ipsum(page, base: str) -> dict:
     """Test: generate 1 paragraph → non-empty text containing 'lorem'."""
-    page.goto(base + "/lorem-ipsum-generator/", wait_until="domcontentloaded")
+    page.goto(base + "/text-utilities/", wait_until="domcontentloaded")
     page.fill("#li-count", "1")
     page.select_option("#li-type", "paragraphs")
     page.wait_for_timeout(200)
