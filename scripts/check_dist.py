@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TITLE_MAX, DESC_MAX = 60, 155
 FILE_ACCEPTS = {"image", "pdf", "heic"}  # keep in sync with src/lib/site.ts FILE_ACCEPTS
+REDIRECT_STATUS = 301  # a merged page moves for good; keep in sync with scripts/gen-tool-slugs.mjs
 
 
 def pages(dist: Path) -> dict[str, str]:
@@ -141,6 +142,19 @@ def main() -> int:
             errors.append(f"tool {slug!r}: dist/{slug}/index.html not built")
         elif f'data-uh-tool="{slug}"' not in found[f"/{slug}/"]:
             errors.append(f"tool {slug!r}: <main> lacks data-uh-tool (usage events need it)")
+
+    # Merged pages (tool "replaces"): every old URL, with and without the slash, must 301 to the
+    # tool that took it over, and no old page may still be built (a page would shadow the redirect).
+    rd = dist / "_redirects"
+    rules = set(rd.read_text(encoding="utf-8").splitlines()) if rd.exists() else set()
+    for t in tools:
+        for old in t.get("replaces", []):
+            if old in seen or f"/{old}/" in found:
+                errors.append(f"replaced slug {old!r} is still a live page")
+            for src in (f"/{old}", f"/{old}/"):
+                rule = f"{src} /{t['slug']}/ {REDIRECT_STATUS}"
+                if rule not in rules:
+                    errors.append(f"dist/_redirects lacks {rule!r}")
 
     want = ["/"] + [f"/{t['slug']}/" for t in tools] + ["/about/", "/contact/", "/privacy/", "/suggest/"]
     sm = (dist / "sitemap.xml").read_text(encoding="utf-8") if (dist / "sitemap.xml").exists() else ""
